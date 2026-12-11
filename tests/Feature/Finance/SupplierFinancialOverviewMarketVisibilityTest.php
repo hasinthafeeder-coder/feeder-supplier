@@ -116,13 +116,13 @@ class SupplierFinancialOverviewMarketVisibilityTest extends TestCase
         $permission = Permission::query()->firstOrCreate(
             [
                 'portal_id' => $portal->id,
-                'slug' => 'dashboard.view',
+                'slug' => 'finance.overview.view',
             ],
             [
                 'uuid' => UuidService::generate(),
-                'module' => 'Dashboard',
-                'group' => 'Dashboard',
-                'name' => 'dashboard.view',
+                'module' => 'Finance',
+                'group' => 'Financial Overview',
+                'name' => 'View Financial Overview',
                 'description' => null,
                 'sort_order' => 10,
             ]

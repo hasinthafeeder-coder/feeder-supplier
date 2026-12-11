@@ -672,13 +672,18 @@ class SupplierFinancialOverviewReadTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $permissionId = DB::table('permissions')->where('slug', 'dashboard.view')->value('id');
+        $permissionId = DB::table('permissions')
+            ->where('portal_id', $portalId)
+            ->where('slug', 'finance.overview.view')
+            ->value('id');
 
         if ($permissionId === null) {
             $permissionId = DB::table('permissions')->insertGetId([
                 'portal_id' => $portalId,
-                'name' => 'Dashboard',
-                'slug' => 'dashboard.view',
+                'module' => 'Finance',
+                'group' => 'Financial Overview',
+                'name' => 'View Financial Overview',
+                'slug' => 'finance.overview.view',
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);

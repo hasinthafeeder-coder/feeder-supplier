@@ -9,13 +9,14 @@ use Feeder\Core\Models\Portal;
 use Feeder\Core\Models\User;
 use Feeder\Core\Services\UuidService;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Hash;
+use Tests\Support\ConfiguresSupplierRegistrationInvitation;
 use Tests\Support\SetsUpMarketData;
 use Tests\Support\UsesMysqlTestDatabase;
 use Tests\TestCase;
 
 class SupplierCountryAwareRegistrationTest extends TestCase
 {
+    use ConfiguresSupplierRegistrationInvitation;
     use SetsUpMarketData;
     use UsesMysqlTestDatabase;
 
@@ -26,6 +27,7 @@ class SupplierCountryAwareRegistrationTest extends TestCase
         $this->setUpMysqlTestDatabase();
         $this->seedMarketLookups();
         $this->seedSupplierPortal();
+        $this->configureSupplierRegistrationInvitation();
     }
 
     protected function tearDown(): void
@@ -39,7 +41,7 @@ class SupplierCountryAwareRegistrationTest extends TestCase
     {
         $user = $this->createRegisteringSupplier('0712345678', 'LK');
 
-        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/personal', [
+        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/personal', $this->withSupplierInvitation([
             'user_uuid' => $user->uuid,
             'operation_country_id' => $this->countryByIso('LK')->uuid,
             'first_name' => 'Nimal',
@@ -47,7 +49,7 @@ class SupplierCountryAwareRegistrationTest extends TestCase
             'nic' => '123456789V',
             'address' => 'No. 1, Main Street',
             'profile_photo_uuid' => 'PHOTO12345',
-        ]);
+        ]));
 
         $response->assertOk();
 
@@ -63,7 +65,7 @@ class SupplierCountryAwareRegistrationTest extends TestCase
     {
         $user = $this->createRegisteringSupplier('0123456789', 'MY');
 
-        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/personal', [
+        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/personal', $this->withSupplierInvitation([
             'user_uuid' => $user->uuid,
             'operation_country_id' => $this->countryByIso('MY')->uuid,
             'first_name' => 'Ahmad',
@@ -71,7 +73,7 @@ class SupplierCountryAwareRegistrationTest extends TestCase
             'nic' => '900101011234',
             'address' => 'Kuala Lumpur',
             'profile_photo_uuid' => 'PHOTO12345',
-        ]);
+        ]));
 
         $response->assertOk();
 
@@ -86,7 +88,7 @@ class SupplierCountryAwareRegistrationTest extends TestCase
     {
         $user = $this->createRegisteringSupplier('0123456789', 'MY');
 
-        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/personal', [
+        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/personal', $this->withSupplierInvitation([
             'user_uuid' => $user->uuid,
             'operation_country_id' => $this->countryByIso('MY')->uuid,
             'first_name' => 'Ahmad',
@@ -94,7 +96,7 @@ class SupplierCountryAwareRegistrationTest extends TestCase
             'nic' => '123456789V',
             'address' => 'Kuala Lumpur',
             'profile_photo_uuid' => 'PHOTO12345',
-        ]);
+        ]));
 
         $response->assertUnprocessable();
         $response->assertJsonValidationErrors(['nic']);
@@ -104,13 +106,13 @@ class SupplierCountryAwareRegistrationTest extends TestCase
     {
         $user = $this->createRegisteringSupplier('0123456789', 'MY');
 
-        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/company', [
+        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/company', $this->withSupplierInvitation([
             'user_uuid' => $user->uuid,
             'name' => 'MY Supplier Co',
             'address' => 'Kuala Lumpur',
             'customer_care_phone' => '0129876543',
             'logo_uuid' => 'LOGO123456',
-        ]);
+        ]));
 
         $response->assertOk();
         $response->assertJsonPath('company.customer_care_phone', '0129876543');
@@ -126,7 +128,7 @@ class SupplierCountryAwareRegistrationTest extends TestCase
         ]);
 
         $draftResponse = $this->withHeader('Accept', 'application/json')
-            ->getJson('/auth/register/draft/'.$user->uuid);
+            ->getJson('/auth/register/draft/'.$user->uuid.'?'.http_build_query($this->supplierInvitationQuery()));
 
         $draftResponse->assertOk();
         $draftResponse->assertJsonPath('draft.company.operation_country_id', $this->countryByIso('MY')->uuid);
@@ -147,18 +149,18 @@ class SupplierCountryAwareRegistrationTest extends TestCase
     {
         $normalizedPhone = '0123456789';
 
-        Cache::put('reseller_registration_otp:'.$normalizedPhone, [
-            'hash' => Hash::make('123456'),
-            'verified' => true,
-            'expires_at' => now()->addMinutes(5)->toIso8601String(),
-        ], now()->addMinutes(5));
+        Cache::put('registration_otp:verified:supplier:'.$normalizedPhone, [
+            'portal' => 'supplier',
+            'phone' => $normalizedPhone,
+            'verified_at' => now()->toIso8601String(),
+        ], now()->addMinutes(30));
 
-        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/user', [
+        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/user', $this->withSupplierInvitation([
             'operation_country_id' => $this->countryByIso('MY')->uuid,
             'phone' => '60123456789',
             'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
-        ]);
+        ]));
 
         $response->assertOk();
 

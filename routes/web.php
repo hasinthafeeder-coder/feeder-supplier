@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Employee\EmployeeUiController;
 use App\Http\Controllers\Finance\FinancialOverviewController;
 use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Notification\NotificationInboxController;
@@ -32,9 +33,13 @@ Route::get('/', function () {
 
 Route::get('/dashboard', function () {
     return view('pages.main.dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'verified', 'portal.account.accessible:SUPPLIER'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'portal.account.accessible:SUPPLIER'])->group(function () {
+    Route::get('/no-access', function () {
+        return view('pages.auth.no-access');
+    })->name('portal.no-access');
+
     Route::get('/files/{uuid}/thumbnail/{size?}', [\App\Http\Controllers\FileProxyController::class, 'thumbnail'])
         ->where([
             'uuid' => '[A-Za-z0-9]+',
@@ -111,11 +116,11 @@ Route::middleware('auth')->group(function () {
         ->name('stock.index');
 
     Route::get('/finance/overview', [FinancialOverviewController::class, 'index'])
-        ->middleware('permission:dashboard.view')
+        ->middleware('permission:finance.overview.view')
         ->name('finance.overview');
 
     Route::get('/finance/overview/batches/{batch}', [FinancialOverviewController::class, 'showBatch'])
-        ->middleware('permission:dashboard.view')
+        ->middleware('permission:finance.overview.view')
         ->name('finance.batches.show');
 
     Route::prefix('notifications')
@@ -167,6 +172,50 @@ Route::middleware('auth')->group(function () {
         });
 
     require __DIR__.'/orders.php';
+
+    Route::prefix('employees')->group(function () {
+        Route::get('/', [EmployeeUiController::class, 'index'])
+            ->middleware('permission:employees.view')
+            ->name('ui.employees.index');
+
+        Route::get('/create', [EmployeeUiController::class, 'create'])
+            ->middleware('permission:employees.create')
+            ->name('ui.employees.create');
+
+        Route::post('/', [EmployeeUiController::class, 'store'])
+            ->middleware('permission:employees.create')
+            ->name('ui.employees.store');
+
+        Route::get('/{employee}', [EmployeeUiController::class, 'show'])
+            ->middleware('permission:employees.view')
+            ->where('employee', '[A-Za-z0-9-]+')
+            ->name('ui.employees.show');
+
+        Route::get('/{employee}/edit', [EmployeeUiController::class, 'edit'])
+            ->middleware('permission:employees.update')
+            ->where('employee', '[A-Za-z0-9-]+')
+            ->name('ui.employees.edit');
+
+        Route::match(['put', 'patch'], '/{employee}', [EmployeeUiController::class, 'update'])
+            ->middleware('permission:employees.update')
+            ->where('employee', '[A-Za-z0-9-]+')
+            ->name('ui.employees.update');
+
+        Route::post('/{employee}/activate', [EmployeeUiController::class, 'activate'])
+            ->middleware('permission:employees.activate')
+            ->where('employee', '[A-Za-z0-9-]+')
+            ->name('ui.employees.activate');
+
+        Route::post('/{employee}/deactivate', [EmployeeUiController::class, 'deactivate'])
+            ->middleware('permission:employees.deactivate')
+            ->where('employee', '[A-Za-z0-9-]+')
+            ->name('ui.employees.deactivate');
+
+        Route::post('/{employee}/permissions', [EmployeeUiController::class, 'updatePermissions'])
+            ->middleware('permission:employees.permissions.update')
+            ->where('employee', '[A-Za-z0-9-]+')
+            ->name('ui.employees.permissions.update');
+    });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

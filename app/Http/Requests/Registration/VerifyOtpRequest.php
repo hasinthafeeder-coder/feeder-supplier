@@ -48,7 +48,7 @@ class VerifyOtpRequest extends FormRequest
                 'string',
                 new ValidCountryPhone($rules),
             ],
-            'otp' => ['required', 'digits_between:4,6'],
+            'otp' => ['required', 'digits:6'],
         ];
     }
 
@@ -59,6 +59,7 @@ class VerifyOtpRequest extends FormRequest
             'operation_country_id.exists' => 'The selected operation country is invalid.',
             'phone.required' => 'Contact number is required.',
             'otp.required' => 'OTP is required.',
+            'otp.digits' => 'OTP must be 6 digits.',
         ];
     }
 }

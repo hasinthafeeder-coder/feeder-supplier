@@ -11,10 +11,13 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Mockery;
+use Tests\Support\ConfiguresSupplierRegistrationInvitation;
 use Tests\TestCase;
 
 class SupplierPersonalDetailsTest extends TestCase
 {
+    use ConfiguresSupplierRegistrationInvitation;
+
     protected function setUp(): void
     {
         if (! extension_loaded('pdo_sqlite')) {
@@ -22,6 +25,8 @@ class SupplierPersonalDetailsTest extends TestCase
         }
 
         parent::setUp();
+
+        $this->configureSupplierRegistrationInvitation();
 
         Schema::dropIfExists('user_profiles');
         Schema::dropIfExists('users');
@@ -88,14 +93,14 @@ class SupplierPersonalDetailsTest extends TestCase
 
         $this->app->instance(FileService::class, $fileService);
 
-        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/personal', [
+        $response = $this->withHeader('Accept', 'application/json')->post('/auth/register/personal', $this->withSupplierInvitation([
             'user_uuid' => $user->uuid,
             'first_name' => 'Nimal',
             'last_name' => 'Perera',
             'nic' => '123456789V',
             'address' => 'No. 1, Main Street',
             'profile_photo' => UploadedFile::fake()->image('profile.jpg'),
-        ]);
+        ]));
 
         $response->assertOk();
         $response->assertJsonPath('profile.profile_photo', 'PHOTO12345');

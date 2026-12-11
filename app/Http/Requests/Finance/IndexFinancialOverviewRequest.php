@@ -10,7 +10,7 @@ class IndexFinancialOverviewRequest extends FormRequest
     {
         $user = $this->user();
 
-        return $user !== null && $user->hasPermission('dashboard.view');
+        return $user !== null && $user->hasPermission('finance.overview.view');
     }
 
     public function rules(): array

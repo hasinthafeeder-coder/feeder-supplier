@@ -342,9 +342,7 @@
             <!-- Start Footer Area -->
             <footer class="footer-area bg-white text-center rounded-10 rounded-bottom-0">
                 <p class="fs-16 text-body">
-                    © <span class="text-secondary">Fila</span> is Proudly Owned by
-                    <a href="https://envytheme.com/" target="_blank"
-                        class="text-decoration-none text-primary">EnvyTheme</a>
+                    © 2026 <span class="text-secondary">Feeder Global</span>. All rights reserved.
                 </p>
             </footer>
             <!-- End Footer Area -->

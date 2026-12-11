@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureSupplierRegistrationInvitation;
 use Feeder\Core\Authorization\Middleware\PermissionMiddleware;
+use Feeder\Core\Http\Middleware\EnsurePortalAccountAccessible;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'permission' => PermissionMiddleware::class,
+            'supplier.registration.invitation' => EnsureSupplierRegistrationInvitation::class,
+            'portal.account.accessible' => EnsurePortalAccountAccessible::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -54,15 +54,30 @@ class SupplierAuthenticationRegressionTest extends TestCase
 
     public function test_otp_registration_behavior_remains_working_for_sri_lanka(): void
     {
+        \Illuminate\Support\Facades\Http::fake([
+            'apiv2.ipromo.lk/*' => \Illuminate\Support\Facades\Http::response([
+                'status' => 'SENDING',
+                'status_code' => 100,
+            ], 200),
+        ]);
+
+        config([
+            'feeder.sms.ipromo.username' => 'test-user',
+            'feeder.sms.ipromo.api_key' => 'test-key',
+        ]);
+
         $phone = '0781234567';
         $otpService = app(RegistrationOtpService::class);
-        $result = $otpService->sendOtp($phone);
+        $result = $otpService->sendOtp($phone, 'LK');
 
         $this->assertArrayHasKey('expires_in', $result);
+        $this->assertArrayHasKey('resend_available_in', $result);
         $this->assertFalse($otpService->isPhoneVerified($phone));
 
-        $cachedOtp = Cache::get('reseller_registration_otp:'.$phone);
+        $cachedOtp = Cache::get('registration_otp:challenge:supplier:'.$phone);
         $this->assertIsArray($cachedOtp);
+        $this->assertArrayHasKey('hash', $cachedOtp);
+        $this->assertArrayNotHasKey('otp', $result);
     }
 
     public function test_password_reset_phone_lookup_remains_working(): void
