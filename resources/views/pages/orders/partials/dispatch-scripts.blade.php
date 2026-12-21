@@ -33,6 +33,7 @@
     const listUrl = page.dataset.listUrl || '';
     const scanReturnUrl = page.dataset.scanReturnUrl || '';
     const orderShowBase = (page.dataset.orderShowBase || '/orders').replace(/\/$/, '');
+    const orderTrackingBase = (page.dataset.orderTrackingBase || orderShowBase || '/orders').replace(/\/$/, '');
     const canReturn = page.dataset.canReturn === '1';
 
     const state = {
@@ -124,6 +125,13 @@
             return '';
         }
         return `${orderShowBase}/${encodeURIComponent(key)}`;
+    }
+
+    function orderTrackingUrl(order) {
+        if (!order.uuid) {
+            return '';
+        }
+        return `${orderTrackingBase}/${encodeURIComponent(order.uuid)}/tracking`;
     }
 
     function readFiltersFromForm() {
@@ -240,6 +248,7 @@
 
         tableBody.innerHTML = orders.map((order) => {
             const showUrl = orderShowUrl(order);
+            const trackingUrl = order.can_track_order ? orderTrackingUrl(order) : '';
             const viewCell = showUrl
                 ? `<a href="${escapeHtml(showUrl)}"
                         class="bg-transparent p-0 border-0 text-decoration-none order-view-btn"
@@ -248,6 +257,19 @@
                         <i class="material-symbols-outlined fs-16 fw-normal text-primary">visibility</i>
                     </a>`
                 : '—';
+            const trackCell = trackingUrl
+                ? `<button type="button"
+                        class="bg-transparent p-0 border-0 d-inline-flex align-items-center order-track-btn"
+                        data-bs-toggle="tooltip" data-bs-placement="top"
+                        data-bs-title="Track Order"
+                        title="Track Order"
+                        aria-label="Track Order"
+                        data-tracking-url="${escapeHtml(trackingUrl)}"
+                        data-order-number="${escapeHtml(order.order_number || '')}"
+                        data-waybill="${escapeHtml(order.waybill || order.tracking_number || '')}">
+                        <i class="material-symbols-outlined fs-16 fw-normal text-success">local_shipping</i>
+                    </button>`
+                : '';
 
             return `
                 <tr>
@@ -268,8 +290,9 @@
                         <div>${escapeHtml(order.updated_at || '—')}</div>
                     </td>
                     <td class="text-end">
-                        <div class="d-flex justify-content-end" style="gap: 12px;">
+                        <div class="d-flex justify-content-end align-items-center" style="gap: 12px;">
                             ${viewCell}
+                            ${trackCell}
                         </div>
                     </td>
                 </tr>
@@ -698,6 +721,227 @@
     if (damagedCheckbox) {
         damagedCheckbox.addEventListener('change', syncDamagedCheckAppearance);
         syncDamagedCheckAppearance();
+    }
+
+    const trackingModalEl = document.getElementById('dispatchOrderTrackingModal');
+    const trackingLoadingEl = document.getElementById('dispatchTrackingLoading');
+    const trackingErrorEl = document.getElementById('dispatchTrackingError');
+    const trackingErrorMsgEl = document.getElementById('dispatchTrackingErrorMessage');
+    const trackingContentEl = document.getElementById('dispatchTrackingContent');
+    const trackingSubtitleEl = document.getElementById('dispatchTrackingSubtitle');
+    const trackingOrderNumberEl = document.getElementById('dispatchTrackingOrderNumber');
+    const trackingCourierEl = document.getElementById('dispatchTrackingCourier');
+    const trackingServiceEl = document.getElementById('dispatchTrackingService');
+    const trackingWaybillEl = document.getElementById('dispatchTrackingWaybill');
+    const trackingCourierStatusEl = document.getElementById('dispatchTrackingCourierStatus');
+    const trackingErpStatusEl = document.getElementById('dispatchTrackingErpStatus');
+    const trackingLastUpdatedEl = document.getElementById('dispatchTrackingLastUpdated');
+    const trackingLastUpdatedAgoEl = document.getElementById('dispatchTrackingLastUpdatedAgo');
+    const trackingEtaWrapEl = document.getElementById('dispatchTrackingEtaWrap');
+    const trackingEtaEl = document.getElementById('dispatchTrackingEta');
+    const trackingEmptyEl = document.getElementById('dispatchTrackingEmpty');
+    const trackingTimelineEl = document.getElementById('dispatchTrackingTimeline');
+    const trackingOrderHintEl = document.getElementById('dispatchTrackingOrderHint');
+    const trackingRetryBtn = document.getElementById('dispatchTrackingRetryBtn');
+
+    let activeTrackingContext = null;
+
+    function trackingBadgeHtml(label, hexColor) {
+        const safeLabel = escapeHtml(label || 'Unknown');
+        if (hexColor && /^#[0-9A-Fa-f]{3,8}$/.test(hexColor)) {
+            return `<span class="badge rounded-pill px-2 py-1 text-white" style="background-color: ${escapeHtml(hexColor)};">${safeLabel}</span>`;
+        }
+        return `<span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1">${safeLabel}</span>`;
+    }
+
+    function setTrackingViewState(mode, errorMessage, retryable) {
+        if (trackingLoadingEl) {
+            trackingLoadingEl.classList.toggle('d-none', mode !== 'loading');
+        }
+        if (trackingErrorEl) {
+            trackingErrorEl.classList.toggle('d-none', mode !== 'error');
+        }
+        if (trackingContentEl) {
+            trackingContentEl.classList.toggle('d-none', mode !== 'content');
+        }
+        if (trackingErrorMsgEl && mode === 'error') {
+            trackingErrorMsgEl.textContent = errorMessage || 'Tracking is temporarily unavailable. Please try again shortly.';
+        }
+        if (trackingRetryBtn) {
+            trackingRetryBtn.classList.toggle('d-none', !(mode === 'error' && retryable));
+        }
+    }
+
+    function renderTrackingPayload(data) {
+        const orderInfo = data.order || {};
+        const tracking = data.tracking || {};
+
+        if (trackingOrderNumberEl) {
+            trackingOrderNumberEl.textContent = orderInfo.order_number || '—';
+        }
+        if (trackingCourierEl) {
+            trackingCourierEl.textContent = tracking.courier_name || '—';
+        }
+        if (trackingServiceEl) {
+            trackingServiceEl.textContent = tracking.service_name || '';
+        }
+        if (trackingWaybillEl) {
+            trackingWaybillEl.textContent = tracking.tracking_number || '—';
+        }
+        if (trackingCourierStatusEl) {
+            trackingCourierStatusEl.innerHTML = trackingBadgeHtml(tracking.current_status, tracking.current_status_color);
+        }
+        if (trackingErpStatusEl) {
+            trackingErpStatusEl.innerHTML = statusBadge(orderInfo.erp_status || '');
+        }
+        if (trackingLastUpdatedEl) {
+            trackingLastUpdatedEl.textContent = tracking.last_updated_at_formatted || '—';
+        }
+        if (trackingLastUpdatedAgoEl) {
+            trackingLastUpdatedAgoEl.textContent = tracking.last_updated_ago || '';
+        }
+        if (trackingEtaWrapEl && trackingEtaEl) {
+            if (tracking.estimated_delivery_date) {
+                trackingEtaEl.textContent = tracking.estimated_delivery_date;
+                trackingEtaWrapEl.classList.remove('d-none');
+            } else {
+                trackingEtaEl.textContent = '—';
+                trackingEtaWrapEl.classList.add('d-none');
+            }
+        }
+
+        const events = Array.isArray(tracking.events) ? tracking.events : [];
+        if (trackingOrderHintEl) {
+            trackingOrderHintEl.classList.toggle('d-none', events.length === 0);
+        }
+
+        if (!events.length) {
+            if (trackingEmptyEl) {
+                trackingEmptyEl.classList.remove('d-none');
+            }
+            if (trackingTimelineEl) {
+                trackingTimelineEl.innerHTML = '';
+            }
+            return;
+        }
+
+        if (trackingEmptyEl) {
+            trackingEmptyEl.classList.add('d-none');
+        }
+
+        if (trackingTimelineEl) {
+            trackingTimelineEl.innerHTML = events.map((ev, idx) => {
+                const metaParts = [];
+                if (ev.occurred_at_formatted) {
+                    metaParts.push(escapeHtml(ev.occurred_at_formatted));
+                }
+                if (ev.relative_time) {
+                    metaParts.push(`(${escapeHtml(ev.relative_time)})`);
+                }
+                const detailParts = [];
+                if (ev.location) {
+                    detailParts.push(`<div class="fs-13 text-body mt-1"><strong>Location:</strong> ${escapeHtml(ev.location)}</div>`);
+                }
+                if (ev.remarks) {
+                    detailParts.push(`<div class="fs-13 text-body mt-1"><strong>Remarks:</strong> ${escapeHtml(ev.remarks)}</div>`);
+                }
+                if (ev.actor) {
+                    detailParts.push(`<div class="fs-12 text-muted mt-1">Updated by: ${escapeHtml(ev.actor)}</div>`);
+                }
+
+                return `
+                    <div class="border rounded-8 p-3 ${idx === 0 ? 'border-primary bg-light' : 'bg-white'}">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                            <div>${trackingBadgeHtml(ev.status, ev.status_color)}</div>
+                            <div class="fs-12 text-muted">${metaParts.join(' ') || '—'}</div>
+                        </div>
+                        ${detailParts.join('')}
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+
+    async function fetchOrderTracking(context) {
+        if (!context || !context.url) {
+            return;
+        }
+
+        activeTrackingContext = context;
+        if (trackingSubtitleEl) {
+            const parts = [];
+            if (context.orderNumber) {
+                parts.push(`Order #${context.orderNumber}`);
+            }
+            if (context.waybill) {
+                parts.push(`Waybill ${context.waybill}`);
+            }
+            trackingSubtitleEl.textContent = parts.join(' • ') || 'Live courier tracking details';
+        }
+
+        setTrackingViewState('loading');
+
+        try {
+            const response = await fetch(context.url, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                credentials: 'same-origin',
+            });
+
+            const payload = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                const retryable = typeof payload?.retryable === 'boolean'
+                    ? payload.retryable
+                    : response.status >= 500;
+                setTrackingViewState(
+                    'error',
+                    payload?.message || 'Tracking is temporarily unavailable. Please try again shortly.',
+                    retryable
+                );
+                return;
+            }
+
+            renderTrackingPayload(payload?.data || {});
+            setTrackingViewState('content');
+        } catch (error) {
+            setTrackingViewState(
+                'error',
+                'Unable to reach the tracking service. Please check your connection and retry.',
+                true
+            );
+        }
+    }
+
+    if (trackingRetryBtn) {
+        trackingRetryBtn.addEventListener('click', () => {
+            if (activeTrackingContext) {
+                fetchOrderTracking(activeTrackingContext);
+            }
+        });
+    }
+
+    if (tableBody) {
+        tableBody.addEventListener('click', (event) => {
+            const trackBtn = event.target.closest('.order-track-btn');
+            if (!trackBtn) {
+                return;
+            }
+            const trackingUrl = trackBtn.getAttribute('data-tracking-url') || '';
+            if (!trackingUrl) {
+                return;
+            }
+            if (trackingModalEl && window.bootstrap && typeof bootstrap.Modal === 'function') {
+                bootstrap.Modal.getOrCreateInstance(trackingModalEl).show();
+            }
+            fetchOrderTracking({
+                url: trackingUrl,
+                orderNumber: trackBtn.getAttribute('data-order-number') || '',
+                waybill: trackBtn.getAttribute('data-waybill') || '',
+            });
+        });
     }
 
     if (statusSelect && !statusSelect.value) {

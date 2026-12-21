@@ -35,4 +35,29 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Curfox (Royal Express)
+    |--------------------------------------------------------------------------
+    |
+    | Global connection settings for ROYAL tracking/booking.
+    |
+    */
+    'curfox' => [
+        'base_url' => env('CURFOX_BASE_URL', 'https://v2-dashboards.api.curfox.com'),
+        'tenant' => env('CURFOX_TENANT', 'royalexpress'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | TransExpress
+    |--------------------------------------------------------------------------
+    |
+    | Global base URL for TransExpress tracking/booking.
+    |
+    */
+    'transexpress' => [
+        'base_url' => env('TRANSEXPRESS_BASE_URL', 'https://portal.transexpress.lk/api'),
+    ],
+
 ];

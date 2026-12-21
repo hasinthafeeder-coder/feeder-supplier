@@ -17,6 +17,7 @@
         data-list-url="{{ route('orders.dispatch.index') }}"
         data-scan-return-url="{{ route('orders.dispatch.scan-return') }}"
         data-order-show-base="{{ url('/orders') }}"
+        data-order-tracking-base="{{ url('/orders') }}"
         data-can-return="{{ $canReturn ? '1' : '0' }}"
         data-empty-message-all="No dispatched orders found."
         data-empty-message-dispatched="No dispatched orders found."
@@ -106,6 +107,8 @@
                 <div id="dispatchOrdersPaginationHost"></div>
             </div>
         </div>
+
+        @include('pages.orders.partials.dispatch-tracking-modal')
     </div>
 @endsection
 

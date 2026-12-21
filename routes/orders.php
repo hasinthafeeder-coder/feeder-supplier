@@ -6,6 +6,7 @@ use App\Http\Controllers\Order\OrderListController;
 use App\Http\Controllers\Order\OrderPackagingController;
 use App\Http\Controllers\Order\OrderPrintController;
 use App\Http\Controllers\Order\OrderReturnController;
+use App\Http\Controllers\Order\OrderTrackingController;
 use App\Http\Controllers\Order\OrderUiController;
 use Illuminate\Support\Facades\Route;
 
@@ -135,6 +136,11 @@ Route::prefix('orders')->group(function () {
     Route::post('/{order}/cancel', [OrderPackagingController::class, 'cancel'])
         ->middleware('permission:orders.cancel')
         ->name('orders.cancel');
+
+    Route::get('/{order}/tracking', [OrderTrackingController::class, 'show'])
+        ->middleware('permission:orders.view')
+        ->where('order', '[A-Za-z0-9-]+')
+        ->name('orders.tracking');
 
     Route::get('/{order}', [OrderUiController::class, 'show'])
         ->middleware('permission:orders.view')
