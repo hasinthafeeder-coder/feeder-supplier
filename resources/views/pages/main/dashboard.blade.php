@@ -1,6 +1,12 @@
 @extends('layout_main.app')
 
 @section('content')
+    @php
+        $topProducts = $topProducts ?? new \Illuminate\Pagination\LengthAwarePaginator([], 0, 5);
+        $topProductFilters = $topProductFilters ?? ['date_from' => null, 'date_to' => null, 'search' => null, 'page' => 1];
+        $couriers = $couriers ?? collect();
+    @endphp
+
     {{-- Orders Overview --}}
     <div class="main-content-container overflow-hidden">
         <div class="row">
@@ -10,35 +16,6 @@
                     style="padding-top: 29px;">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-20">
                         <h3 class="text-white fs-26">Orders Overview</h3>
-
-                        <div class="dropdown action-opt text-center">
-                            <button class="btn bg-transparent p-0" type="button" data-bs-toggle="dropdown"
-                                aria-expanded="false">
-                                <i class="material-symbols-outlined fs-20 text-white">more_vert</i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end bg-white border-0 box-shadow">
-                                <li>
-                                    <a class="dropdown-item" href="javascript:;">
-                                        Last Day
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="javascript:;">
-                                        Last Week
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="javascript:;">
-                                        Last Month
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="javascript:;">
-                                        Last Year
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
                     </div>
                     <div class="card bg-white rounded-10 border-0"
                         style="box-shadow: 0px 0px 10px 3px rgba(195, 195, 195, 0.5);">
@@ -48,7 +25,7 @@
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Pending</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">2554</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ (int) ($ordersOverview['pending'] ?? 0) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -65,7 +42,7 @@
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Out Orders</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">5517</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ (int) ($ordersOverview['out_orders'] ?? 0) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -82,7 +59,7 @@
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Printing
                                             </h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">5466</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ (int) ($ordersOverview['printing'] ?? 0) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -98,7 +75,7 @@
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Packaging</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">1533</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ (int) ($ordersOverview['packaging'] ?? 0) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -116,7 +93,7 @@
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Dispatch
                                             </h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">212</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ (int) ($ordersOverview['dispatch'] ?? 0) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -132,7 +109,7 @@
                                     <div class="d-flex">
                                         <div class="flex-grow-1">
                                             <h3 class="mb-10 lh-1 fs-14 text-body fw-medium">Out of Stock</h3>
-                                            <h2 class="fs-26 fw-bold mb-10 lh-1">1533</h2>
+                                            <h2 class="fs-26 fw-bold mb-10 lh-1">{{ (int) ($ordersOverview['out_of_stock'] ?? 0) }}</h2>
                                         </div>
                                         <div class="flex-shrink-0 ms-3 position-relative" style="width: 64px;">
                                             <div class="w-100 position-absolute top-50 translate-middle-y">
@@ -154,37 +131,41 @@
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
                         <h3>Total Sales</h3>
 
-                        <div class="dropdown select-dropdown without-border">
-                            <button class="dropdown-toggle bg-transparent text-secondary fs-15" data-bs-toggle="dropdown"
-                                aria-expanded="false">
-                                Year 2025
-                            </button>
-
-                            <ul class="dropdown-menu dropdown-menu-end bg-white border-0 box-shadow rounded-10"
-                                data-simplebar>
-                                <li>
-                                    <button class="dropdown-item text-secondary">
-                                        Year 2025
-                                    </button>
-                                </li>
-                                <li>
-                                    <button class="dropdown-item text-secondary">
-                                        Year 2025
-                                    </button>
-                                </li>
-                                <li>
-                                    <button class="dropdown-item text-secondary">
-                                        Year 2023
-                                    </button>
-                                </li>
-                            </ul>
-                        </div>
+                        <form id="sales-period-form" method="get" action="{{ route('dashboard') }}">
+                            <label class="visually-hidden" for="sales-period">Sales period</label>
+                            <select id="sales-period" name="sales_period" class="form-select border-0 text-secondary">
+                                @foreach (['today' => 'Today', 'this_month' => 'This Month', 'this_year' => 'This Year', 'all_time' => 'All Time'] as $value => $label)
+                                    <option value="{{ $value }}" @selected(($salesPeriod ?? 'this_year') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">Apply</button></noscript>
+                        </form>
                     </div>
 
-                    <div id="total_sales_chart" style="margin-bottom: -16px; margin-top: -1.5px"></div>
+                    <div id="supplier_total_sales_chart"
+                        data-chart="{{ json_encode($salesChart ?? ['labels' => [], 'orders' => [], 'sales' => []]) }}"
+                        data-url="{{ route('dashboard.sales') }}"
+                        style="margin-bottom: -16px; margin-top: -1.5px"></div>
+                    <div class="text-body fs-14" aria-live="polite">
+                        <span id="sales-chart-status"></span>
+                        <button id="sales-chart-retry" type="button" class="btn btn-sm btn-outline-secondary" hidden>Retry</button>
+                    </div>
                 </div>
             </div>
 
+            @php
+                $dashboardSummary = $dashboardSummary ?? [];
+                $codChangePercent = $dashboardSummary['cod_change_percent'] ?? null;
+                $formatDashboardLkr = static fn ($amount) => 'LKR ' . (\App\Support\StoredMoneyDisplay::format((string) ($amount ?? '0')) ?? '0.00');
+                $codChangeLabel = $codChangePercent === null
+                    ? '—'
+                    : number_format((float) $codChangePercent, 2, '.', ',') . '%';
+                $codChangeDescription = $codChangePercent === null
+                    ? 'No previous-day COD sales'
+                    : ($codChangePercent > 0
+                        ? 'COD sales increased vs yesterday'
+                        : ($codChangePercent < 0 ? 'COD sales decreased vs yesterday' : 'COD sales unchanged vs yesterday'));
+            @endphp
             <div class="col-lg-6 col-xxl-3 col-xxxl-6">
                 <div class="row">
 
@@ -193,7 +174,7 @@
                             <div class="d-flex">
                                 <div class="flex-grow-1">
                                     <h3 class="mb-10">Today Total Sale</h3>
-                                    <h2 class="fs-26 fw-medium mb-0 lh-1">84,127</h2>
+                                    <h2 class="fs-26 fw-medium mb-0 lh-1">{{ $formatDashboardLkr($dashboardSummary['today_cod'] ?? 0) }}</h2>
                                 </div>
                                 <div class="flex-shrink-0 ms-3">
                                     <div class="text-center rounded-circle d-block"
@@ -205,14 +186,27 @@
                             </div>
                             <div class="d-flex justify-content-between align-items-center" style="margin-top: 21px">
                                 <p class="mb-0 fs-14">
-                                    Total sales decreased by 1.25%
+                                    Supplier cost: {{ $formatDashboardLkr($dashboardSummary['today_supplier_cost'] ?? 0) }}
                                 </p>
-                                <span
-                                    class="d-flex align-content-center gap-1 bg-danger bg-opacity-10 border border-danger"
-                                    style="padding: 3px 5px">
-                                    <i class="material-symbols-outlined fs-14 text-danger">trending_down</i>
-                                    <span class="lh-1 fs-14 text-danger">1.25%</span>
-                                </span>
+                                @if ($codChangePercent === null)
+                                    <span class="d-flex align-content-center gap-1 bg-secondary bg-opacity-10 border border-secondary" aria-label="{{ $codChangeDescription }}" title="{{ $codChangeDescription }}" style="padding: 3px 5px">
+                                        <span class="lh-1 fs-14 text-secondary">{{ $codChangeLabel }}</span>
+                                    </span>
+                                @elseif ($codChangePercent > 0)
+                                    <span class="d-flex align-content-center gap-1 bg-primary bg-opacity-10 border border-primary" aria-label="{{ $codChangeDescription }}" title="{{ $codChangeDescription }}" style="padding: 3px 5px">
+                                        <i class="material-symbols-outlined fs-14 text-primary">trending_up</i>
+                                        <span class="lh-1 fs-14 text-primary">{{ $codChangeLabel }}</span>
+                                    </span>
+                                @elseif ($codChangePercent < 0)
+                                    <span class="d-flex align-content-center gap-1 bg-danger bg-opacity-10 border border-danger" aria-label="{{ $codChangeDescription }}" title="{{ $codChangeDescription }}" style="padding: 3px 5px">
+                                        <i class="material-symbols-outlined fs-14 text-danger">trending_down</i>
+                                        <span class="lh-1 fs-14 text-danger">{{ $codChangeLabel }}</span>
+                                    </span>
+                                @else
+                                    <span class="d-flex align-content-center gap-1 bg-secondary bg-opacity-10 border border-secondary" aria-label="{{ $codChangeDescription }}" title="{{ $codChangeDescription }}" style="padding: 3px 5px">
+                                        <span class="lh-1 fs-14 text-secondary">{{ $codChangeLabel }}</span>
+                                    </span>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -220,8 +214,8 @@
                         <div class="card bg-white p-20 rounded-10 border border-white mb-4">
                             <div class="d-flex">
                                 <div class="flex-grow-1">
-                                    <h3 class="mb-10">Money Recieved</h3>
-                                    <h2 class="fs-26 fw-medium mb-0 lh-1">20,705</h2>
+                                    <h3 class="mb-10">Money Received</h3>
+                                    <h2 class="fs-26 fw-medium mb-0 lh-1">{{ $formatDashboardLkr($dashboardSummary['latest_settlement_amount'] ?? 0) }}</h2>
                                 </div>
                                 <div class="flex-shrink-0 ms-3">
                                     <div class="text-center rounded-circle d-block"
@@ -231,14 +225,9 @@
                                 </div>
                             </div>
                             <div class="d-flex justify-content-between align-items-center" style="margin-top: 21px">
-                                <p class="mb-0 fs-15">
-                                    475 Orders
-                                </p>
-                                <span
-                                    class="d-flex align-content-center gap-1 bg-primary bg-opacity-10 border border-primary"
-                                    style="padding: 3px 5px">
-                                    <i class="material-symbols-outlined fs-14 text-primary">trending_up</i>
-                                    <span class="lh-1 fs-14 text-primary">4.75%</span>
+                                <p class="mb-0 fs-15">Cumulative settled</p>
+                                <span class="d-flex align-content-center gap-1 bg-secondary bg-opacity-10 border border-secondary" style="padding: 3px 5px">
+                                    <span class="lh-1 fs-14 text-secondary">{{ $formatDashboardLkr($dashboardSummary['cumulative_settled_amount'] ?? 0) }}</span>
                                 </span>
                             </div>
                         </div>
@@ -253,7 +242,7 @@
                             <div class="d-flex">
                                 <div class="flex-grow-1">
                                     <h3 class="mb-10">Paid Orders Count</h3>
-                                    <h2 class="fs-26 fw-medium mb-0 lh-1">278</h2>
+                                    <h2 class="fs-26 fw-medium mb-0 lh-1">{{ number_format((int) ($dashboardSummary['latest_paid_order_count'] ?? 0)) }}</h2>
                                 </div>
                                 <div class="flex-shrink-0 ms-3">
                                     <div class="text-center rounded-circle d-block"
@@ -263,12 +252,9 @@
                                 </div>
                             </div>
                             <div class="d-flex justify-content-between align-items-center" style="margin-top: 23px">
-                                <p class="mb-0 fs-14">Revenue increases this month</p>
-                                <span
-                                    class="d-flex align-content-center gap-1 bg-primary bg-opacity-10 border border-primary"
-                                    style="padding: 3px 5px">
-                                    <i class="material-symbols-outlined fs-14 text-primary">trending_up</i>
-                                    <span class="lh-1 fs-14 text-primary">3.15%</span>
+                                <p class="mb-0 fs-14">All-time distinct paid orders</p>
+                                <span class="d-flex align-content-center gap-1 bg-secondary bg-opacity-10 border border-secondary" style="padding: 3px 5px">
+                                    <span class="lh-1 fs-14 text-secondary">{{ number_format((int) ($dashboardSummary['all_time_paid_order_count'] ?? 0)) }}</span>
                                 </span>
                             </div>
                         </div>
@@ -278,7 +264,7 @@
                             <div class="d-flex">
                                 <div class="flex-grow-1">
                                     <h3 class="mb-10">Paid Orders this month</h3>
-                                    <h2 class="fs-26 fw-medium mb-0 lh-1">15,278</h2>
+                                    <h2 class="fs-26 fw-medium mb-0 lh-1">{{ number_format((int) ($dashboardSummary['current_month_paid_order_count'] ?? 0)) }}</h2>
                                 </div>
                                 <div class="flex-shrink-0 ms-3">
                                     <div class="text-center rounded-circle d-block"
@@ -288,12 +274,9 @@
                                 </div>
                             </div>
                             <div class="d-flex justify-content-between align-items-center" style="margin-top: 23px">
-                                <p class="mb-0 fs-14">Revenue increases this month</p>
-                                <span
-                                    class="d-flex align-content-center gap-1 bg-primary bg-opacity-10 border border-primary"
-                                    style="padding: 3px 5px">
-                                    <i class="material-symbols-outlined fs-14 text-primary">trending_up</i>
-                                    <span class="lh-1 fs-14 text-primary">3.15%</span>
+                                <p class="mb-0 fs-14">Settled by payment date</p>
+                                <span class="d-flex align-content-center gap-1 bg-secondary bg-opacity-10 border border-secondary" style="padding: 3px 5px">
+                                    <span class="lh-1 fs-14 text-secondary">Current month</span>
                                 </span>
                             </div>
                         </div>
@@ -326,15 +309,15 @@
                                     }
                                 }
                             </style>
-                            <form class="table-src-form position-relative">
-
-                            </form>
                             <input type="text" class="form-control form-control-sm"
-                                placeholder="Search products..." />
+                                id="top-products-search" placeholder="Search products..."
+                                value="{{ $topProductFilters['search'] }}" />
                             <input type="date" class="form-control form-control-sm"
-                                aria-label="Top selling products start date" style="min-width: 140px;" />
+                                id="top-products-date-from" aria-label="Top selling products start date"
+                                value="{{ $topProductFilters['date_from'] }}" style="min-width: 140px;" />
                             <input type="date" class="form-control form-control-sm"
-                                aria-label="Top selling products end date" style="min-width: 140px;" />
+                                id="top-products-date-to" aria-label="Top selling products end date"
+                                value="{{ $topProductFilters['date_to'] }}" style="min-width: 140px;" />
                             <button type="button" class="btn btn-primary text-white btn-sm top-products-filter-btn"
                                 style="min-width: 88px;">Filter</button>
                             <button type="button" class="btn btn-outline-secondary btn-sm top-products-reset-btn"
@@ -342,199 +325,13 @@
                         </div>
                     </div>
 
-                    <div class="default-table-area without-header table-top-selling-products">
-                        <div class="table-responsive">
-                            <table class="table align-middle">
-                                <thead>
-                                    <tr>
-                                        <th scope="col" class="fw-medium text-nowrap"></th>
-                                        <th scope="col" class="fw-medium text-nowrap">Name</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Delivered</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Returned</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Revenue</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Success Rate</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap"
-                                            style="padding-right: 0.35rem; width: 40px;">01.</td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product1.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product1" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">
-                                                        Smart Watch
-                                                    </h3>
-                                                    <span class="fs-14 text-body fw-normal">953 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">953</td>
-                                        <td class="text-body">45</td>
-                                        <td class="text-body">$90,954</td>
-                                        <td class="text-body">95%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem;">02.
-                                        </td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product2.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product2" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">
-                                                        Mobile Phone
-                                                    </h3>
-                                                    <span class="fs-14 text-body fw-normal">876 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">876</td>
-                                        <td class="text-body">34</td>
-                                        <td class="text-body">$85,648</td>
-                                        <td class="text-body">92%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem;">03.
-                                        </td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product3.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product3" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">
-                                                        Laptop Device
-                                                    </h3>
-                                                    <span class="fs-14 text-body fw-normal">823 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">823</td>
-                                        <td class="text-body">29</td>
-                                        <td class="text-body">$79,852</td>
-                                        <td class="text-body">90%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem;">04.
-                                        </td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product4.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product4" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">
-                                                        Black T-Shirt
-                                                    </h3>
-                                                    <span class="fs-14 text-body fw-normal">743 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">743</td>
-                                        <td class="text-body">27</td>
-                                        <td class="text-body">$73,624</td>
-                                        <td class="text-body">88%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem;">05.
-                                        </td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product5.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product5" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">Headphones</h3>
-                                                    <span class="fs-14 text-body fw-normal">693 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">693</td>
-                                        <td class="text-body">22</td>
-                                        <td class="text-body">$65,973</td>
-                                        <td class="text-body">85%</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="text-body fw-medium text-nowrap" style="padding-right: 0.35rem;">06.
-                                        </td>
-                                        <td class="text-start" style="padding-left: 0.35rem;">
-                                            <a href="product-details.html"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/product6.png') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="product6" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-normal hover-text">Hand Watch</h3>
-                                                    <span class="fs-14 text-body fw-normal">654 Items
-                                                        Sold</span>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">693</td>
-                                        <td class="text-body">22</td>
-                                        <td class="text-body">$65,973</td>
-                                        <td class="text-body">85%</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div
-                            class="d-flex justify-content-center justify-content-sm-between align-items-center text-center flex-wrap gap-2 showing-wrap pt-15">
-                            <span class="fs-15">Showing 1 to 5 of 50 entries</span>
-
-                            <nav class="custom-pagination" aria-label="Page navigation example">
-                                <ul class="pagination mb-0 justify-content-center">
-                                    <li class="page-item">
-                                        <button class="page-link icon" aria-label="Previous">
-                                            <i class="material-symbols-outlined">west</i>
-                                        </button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link active">1</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link">2</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link">3</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link icon" aria-label="Next">
-                                            <i class="material-symbols-outlined">east</i>
-                                        </button>
-                                    </li>
-                                </ul>
-                            </nav>
-                        </div>
+                    <div class="default-table-area without-header table-top-selling-products"
+                        id="top-products-results" data-url="{{ route('dashboard.top-products') }}">
+                        @include('pages.main.partials.top-selling-products-results', [
+                            'topProducts' => $topProducts,
+                        ])
                     </div>
+                    <p id="top-products-status" class="text-danger fs-14 mt-2 mb-0" role="alert" hidden></p>
                 </div>
             </div>
         </div>
@@ -548,7 +345,8 @@
                         <div class="d-flex align-items-center">
 
                             <form class="table-src-form position-relative">
-                                <input type="text" class="form-control" placeholder="Search here..." />
+                                <input type="text" class="form-control" id="couriers-search"
+                                    placeholder="Search here..." />
                                 <div
                                     class="src-btn position-absolute top-50 start-0 translate-middle-y bg-transparent p-0 border-0">
                                     <span class="material-symbols-outlined">search</span>
@@ -557,128 +355,81 @@
                         </div>
                     </div>
 
+                    @php
+                        $courierTotal = $couriers->count();
+                        $courierLastPage = max(1, (int) ceil($courierTotal / 5));
+                    @endphp
                     <div class="default-table-area mx-minus-1 table-recent-orders">
                         <div class="table-responsive">
                             <table class="table align-middle">
                                 <thead>
                                     <tr>
                                         <th scope="col" class="fw-medium text-nowrap">Name</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Dispatch</th>
-                                        <th scope="col" class="fw-medium text-nowrap">Delivery</th>
+                                        <th scope="col" class="fw-medium text-nowrap" title="Dispatched in the last 180 days">Dispatch</th>
+                                        <th scope="col" class="fw-medium text-nowrap" title="Success rate in the last 180 days">Delivery</th>
+                                        <th scope="col" class="fw-medium text-nowrap" title="Returns in the last 180 days">Returns</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0);"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/user1.jpg') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="dhl" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-medium hover-text mb-0 fs-16">DHL Express</h3>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">40</td>
-                                        <td class="text-body">85%</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0);"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/user2.jpg') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="fedex" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-medium hover-text mb-0 fs-16">FedEx</h3>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">36</td>
-                                        <td class="text-body">86%</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0);"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/user3.jpg') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="ups" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-medium hover-text mb-0 fs-16">UPS</h3>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">33</td>
-                                        <td class="text-body">88%</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0);"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/user4.jpg') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="usps" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-medium hover-text mb-0 fs-16">USPS</h3>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">30</td>
-                                        <td class="text-body">87%</td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0);"
-                                                class="d-flex align-items-center text-decoration-none">
-                                                <div class="flex-shrink-0">
-                                                    <img src="{{ asset('assets/images/user5.jpg') }}"
-                                                        class="rounded-circle" style="width: 50px; height: 50px"
-                                                        alt="aramex" />
-                                                </div>
-                                                <div class="flex-grow-1 ms-12">
-                                                    <h3 class="fw-medium hover-text mb-0 fs-16">Aramex</h3>
-                                                </div>
-                                            </a>
-                                        </td>
-                                        <td class="text-body">27</td>
-                                        <td class="text-body">89%</td>
-                                    </tr>
+                                <tbody id="courier-table-body">
+                                    @forelse ($couriers as $courier)
+                                        <tr data-courier-row>
+                                            <td>
+                                                <a href="javascript:void(0);"
+                                                    class="d-flex align-items-center text-decoration-none">
+                                                    <div class="flex-shrink-0 rounded-circle d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary"
+                                                        style="width: 50px; height: 50px" aria-hidden="true">
+                                                        <i class="material-symbols-outlined">local_shipping</i>
+                                                    </div>
+                                                    <div class="flex-grow-1 ms-12">
+                                                        <h3 class="fw-medium hover-text mb-0 fs-16">{{ $courier['name'] }}</h3>
+                                                    </div>
+                                                </a>
+                                            </td>
+                                            <td class="text-body">{{ number_format($courier['dispatch_count']) }}</td>
+                                            <td class="text-body">
+                                                {{ $courier['success_rate'] === null ? '—' : number_format($courier['success_rate'], 1) . '%' }}
+                                            </td>
+                                            <td class="text-body">{{ number_format($courier['returned_count']) }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="4" class="text-center text-body py-4 courier-empty-state">
+                                                No active courier services are configured.
+                                            </td>
+                                        </tr>
+                                    @endforelse
                                 </tbody>
                             </table>
                         </div>
 
                         <div
                             class="d-flex justify-content-center justify-content-sm-between align-items-center text-center flex-wrap gap-2 showing-wrap pt-15 p-20">
-                            <span class="fs-15">Showing 1 to 5 of 50 entries</span>
+                            <span class="fs-15" id="courier-showing">
+                                Showing {{ $courierTotal > 0 ? 1 : 0 }} to {{ min(5, $courierTotal) }} of {{ $courierTotal }} entries
+                            </span>
 
-                            <nav class="custom-pagination" aria-label="Page navigation example">
+                            <nav class="custom-pagination" id="courier-pagination"
+                                aria-label="Courier table pagination" data-last-page="{{ $courierLastPage }}"
+                                @if ($courierLastPage <= 1) hidden @endif>
                                 <ul class="pagination mb-0 justify-content-center">
-                                    <li class="page-item">
-                                        <button class="page-link icon" aria-label="Previous">
+                                    <li class="page-item {{ $courierLastPage <= 1 ? 'disabled' : '' }}">
+                                        <button class="page-link icon" type="button" aria-label="Previous"
+                                            data-courier-page="1" disabled>
                                             <i class="material-symbols-outlined">west</i>
                                         </button>
                                     </li>
-                                    <li class="page-item">
-                                        <button class="page-link active">1</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link">2</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link">3</button>
-                                    </li>
-                                    <li class="page-item">
-                                        <button class="page-link icon" aria-label="Next">
+                                    @for ($page = 1; $page <= min(3, $courierLastPage); $page++)
+                                        <li class="page-item">
+                                            <button class="page-link {{ $page === 1 ? 'active' : '' }}" type="button"
+                                                @if ($page > 1) data-courier-page="{{ $page }}" @else aria-current="page" @endif>
+                                                {{ $page }}
+                                            </button>
+                                        </li>
+                                    @endfor
+                                    <li class="page-item {{ $courierLastPage <= 1 ? 'disabled' : '' }}">
+                                        <button class="page-link icon" type="button" aria-label="Next"
+                                            data-courier-page="{{ min(2, $courierLastPage) }}"
+                                            @if ($courierLastPage <= 1) disabled @endif>
                                             <i class="material-symbols-outlined">east</i>
                                         </button>
                                     </li>
@@ -691,3 +442,8 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/custom/supplier-dashboard-sales.js') }}"></script>
+    <script src="{{ asset('assets/js/custom/supplier-dashboard-products.js') }}"></script>
+@endpush

@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests\Grn;
 
+use App\Services\Inventory\SupplierInventoryAccess;
+use Feeder\Core\Models\GoodsReceivedNote;
+use Feeder\Core\Models\User;
 use Feeder\Core\Services\GoodsReceivedNoteService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -11,7 +14,12 @@ class StoreGoodsReceivedNoteRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check();
+        $actor = $this->user();
+        $grn = $this->route('grn');
+
+        return $actor instanceof User
+            && ($grn === null || $grn instanceof GoodsReceivedNote)
+            && app(SupplierInventoryAccess::class)->canModify($actor, $grn);
     }
 
     public function rules(): array
@@ -67,7 +75,9 @@ class StoreGoodsReceivedNoteRequest extends FormRequest
 
             try {
                 app(GoodsReceivedNoteService::class)->validateSupplierProductOwnership(
-                    (int) Auth::id(),
+                    $this->route('grn') instanceof GoodsReceivedNote
+                        ? (int) $this->route('grn')->supplier_id
+                        : (int) Auth::id(),
                     $this->normalizedItems()
                 );
             } catch (\Illuminate\Validation\ValidationException $exception) {

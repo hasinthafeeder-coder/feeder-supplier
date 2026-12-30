@@ -1,4 +1,4 @@
-<div class="modal fade" id="dispatchSummaryCreateModal" tabindex="-1" aria-labelledby="dispatchSummaryCreateModalTitle" aria-hidden="true">
+<div class="modal fade supplier-orders-modal" id="dispatchSummaryCreateModal" tabindex="-1" aria-labelledby="dispatchSummaryCreateModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
         <div class="modal-content border-0 rounded-10">
             <div class="modal-header border-0 pb-0">

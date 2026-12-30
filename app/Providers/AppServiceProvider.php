@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Navbar\AuthenticatedNavbarIdentity;
 use Illuminate\Support\ServiceProvider;
 use Feeder\Core\Authorization\Services\MenuService;
 use Illuminate\Support\Facades\View;
@@ -23,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
                 : new \Feeder\Core\Authorization\Menu\Menu();
 
             $view->with('menu', $menu);
+            $view->with(
+                'navbarIdentity',
+                app(AuthenticatedNavbarIdentity::class)->forUser($user),
+            );
         });
     }
 }

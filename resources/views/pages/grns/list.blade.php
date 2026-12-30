@@ -4,8 +4,12 @@
     $filters = $filters ?? ['search' => ''];
 @endphp
 
+@push('styles')
+    @include('pages.grns.partials.dark-styles')
+@endpush
+
 @section('content')
-    <div class="main-content-container overflow-hidden">
+    <div class="main-content-container overflow-hidden supplier-inventory-ui">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-1">
             <h3 class="mb-0">GRN List</h3>
 
@@ -31,6 +35,10 @@
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
 
+        @unless ($isOwner)
+            <div class="alert alert-info" role="note">GRNs are view-only. Only the supplier owner can create, edit, or delete GRNs.</div>
+        @endunless
+
         <div class="card bg-white rounded-10 border border-white mb-4">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 p-20">
                 <div class="d-flex flex-wrap gap-2 gap-xxl-5 align-items-center">
@@ -47,7 +55,9 @@
                     </span>
                 </div>
 
-                <a href="{{ route('grns.create') }}" class="text-primary fs-16 text-decoration-none">+ Create GRN</a>
+                @if ($canCreate)
+                    <a href="{{ route('grns.create') }}" class="text-primary fs-16 text-decoration-none">+ Create GRN</a>
+                @endif
             </div>
 
             <div class="default-table-area mx-minus-1">
@@ -79,29 +89,33 @@
                                                 data-bs-title="View GRN">
                                                 <i class="material-symbols-outlined fs-16 fw-normal text-primary">visibility</i>
                                             </a>
-                                            <a href="{{ route('grns.edit', $grn) }}"
-                                                class="bg-transparent p-0 border-0 text-decoration-none hover-text-success"
-                                                data-bs-toggle="tooltip" data-bs-placement="top"
-                                                data-bs-title="Edit GRN">
-                                                <i class="material-symbols-outlined fs-16 fw-normal text-body">edit</i>
-                                            </a>
-                                            <form action="{{ route('grns.destroy', $grn) }}" method="POST"
-                                                onsubmit="return confirm('Are you sure you want to delete this GRN?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="bg-transparent p-0 border-0 hover-text-danger"
+                                            @if ($canUpdate)
+                                                <a href="{{ route('grns.edit', $grn) }}"
+                                                    class="bg-transparent p-0 border-0 text-decoration-none hover-text-success"
                                                     data-bs-toggle="tooltip" data-bs-placement="top"
-                                                    data-bs-title="Delete">
-                                                    <i class="material-symbols-outlined fs-16 fw-normal text-body">delete</i>
-                                                </button>
-                                            </form>
+                                                    data-bs-title="Edit GRN">
+                                                    <i class="material-symbols-outlined fs-16 fw-normal text-body">edit</i>
+                                                </a>
+                                            @endif
+                                            @if ($canDelete)
+                                                <form action="{{ route('grns.destroy', $grn) }}" method="POST"
+                                                    onsubmit="return confirm('Are you sure you want to delete this GRN?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="bg-transparent p-0 border-0 hover-text-danger"
+                                                        data-bs-toggle="tooltip" data-bs-placement="top"
+                                                        data-bs-title="Delete">
+                                                        <i class="material-symbols-outlined fs-16 fw-normal text-body">delete</i>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
                                     <td colspan="6" class="text-center text-muted py-4">
-                                        No GRNs found. <a href="{{ route('grns.create') }}">Create your first GRN</a>.
+                                        No GRNs found.@if ($canCreate) <a href="{{ route('grns.create') }}">Create your first GRN</a>.@endif
                                     </td>
                                 </tr>
                             @endforelse

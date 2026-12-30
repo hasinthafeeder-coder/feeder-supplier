@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dispatch Note {{ $note['dispatch_no'] ?? '' }}</title>
+    <title>{{ \Feeder\Core\Support\Branding\DocumentTitle::make('Dispatch Note '.($note['dispatch_no'] ?? ''), \Feeder\Core\Support\Branding\PortalBrand::SUPPLIER) }}</title>
     <style>
         :root {
             color-scheme: light;

@@ -10,8 +10,12 @@
     ]);
 @endphp
 
+@push('styles')
+    @include('pages.grns.partials.dark-styles')
+@endpush
+
 @section('content')
-    <div class="main-content-container overflow-hidden">
+    <div class="main-content-container overflow-hidden supplier-inventory-ui">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-1">
             <h3 class="mb-0">Stock</h3>
 
@@ -93,11 +97,17 @@
                                     $primaryImage = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
                                     $imageUuid = $primaryImage?->file_uuid;
                                     $remainingStock = (int) ($variant->remaining_stock ?? 0);
+                                    $canViewProduct = (int) $product->supplier_id === (int) auth()->id()
+                                        && auth()->user()->hasPermission('products.view');
                                 @endphp
                                 <tr>
                                     <td class="text-body">
                                         <div class="d-flex align-items-center">
-                                            <a href="{{ route('products.show', $product) }}" class="flex-shrink-0">
+                                            @if ($canViewProduct)
+                                                <a href="{{ route('products.show', $product) }}" class="flex-shrink-0">
+                                            @else
+                                                <span class="flex-shrink-0">
+                                            @endif
                                                 @if ($imageUuid)
                                                     <img src="{{ route('files.thumbnail', ['uuid' => $imageUuid, 'size' => 'md']) }}"
                                                         style="width: 50px; height: 50px;" class="rounded-circle"
@@ -107,12 +117,20 @@
                                                         style="width: 50px; height: 50px;" class="rounded-circle"
                                                         alt="{{ $product->name }}">
                                                 @endif
-                                            </a>
-                                            <div class="flex-grow-1 ms-12">
-                                                <a href="{{ route('products.show', $product) }}"
-                                                    class="fs-16 text-secondary text-decoration-none hover-text fw-medium">
-                                                    {{ $product->name }}
+                                            @if ($canViewProduct)
                                                 </a>
+                                            @else
+                                                </span>
+                                            @endif
+                                            <div class="flex-grow-1 ms-12">
+                                                @if ($canViewProduct)
+                                                    <a href="{{ route('products.show', $product) }}"
+                                                        class="fs-16 text-secondary text-decoration-none hover-text fw-medium">
+                                                        {{ $product->name }}
+                                                    </a>
+                                                @else
+                                                    <span class="fs-16 text-secondary fw-medium">{{ $product->name }}</span>
+                                                @endif
                                             </div>
                                         </div>
                                     </td>

@@ -1,7 +1,7 @@
 @extends('layout_main.app')
 
 @section('content')
-    <div class="main-content-container overflow-hidden" id="supplierNotificationCreate">
+    <div class="main-content-container overflow-hidden supplier-overview-notifications" id="supplierNotificationCreate">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-1">
             <div>
                 <h3 class="mb-1">Create notification</h3>
@@ -79,7 +79,7 @@
                         <input type="datetime-local" class="form-control" id="notificationExpiresAt" name="expires_at"
                             value="{{ old('expires_at') }}">
                     </div>
-                    <div class="col-12 d-flex gap-2">
+                    <div class="col-12 d-flex flex-wrap gap-2">
                         <button type="submit" class="btn btn-primary text-white">Publish notification</button>
                         <a href="{{ route('notifications.index') }}" class="btn btn-light border">Cancel</a>
                     </div>

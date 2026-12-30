@@ -12,8 +12,12 @@
     ])->values()->all() ?? []);
 @endphp
 
+@push('styles')
+    @include('pages.grns.partials.dark-styles')
+@endpush
+
 @section('content')
-    <div class="main-content-container overflow-hidden">
+    <div class="main-content-container overflow-hidden supplier-inventory-ui">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-1">
             <h3 class="mb-0">{{ $grn ? 'Edit GRN' : 'Create GRN' }}</h3>
 

@@ -1,14 +1,18 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Employee\EmployeeUiController;
+use App\Http\Controllers\FileProxyController;
 use App\Http\Controllers\Finance\FinancialOverviewController;
+use App\Http\Controllers\Grn\GoodsReceivedNoteController;
 use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Notification\NotificationInboxController;
 use App\Http\Controllers\Notification\NotificationLiveController;
+use App\Http\Controllers\Product\ProductController;
 use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Stock\StockController;
 use Feeder\Core\Helpers\Test;
+use Illuminate\Support\Facades\Route;
 
 // ----------------- Test Route for dropshipping-core package ----------------------------------------------
 // Route::get('package-test', function () {
@@ -31,87 +35,95 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('pages.main.dashboard');
-})->middleware(['auth', 'verified', 'portal.account.accessible:SUPPLIER'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)
+    ->middleware(['auth', 'verified', 'portal.account.accessible:SUPPLIER'])
+    ->name('dashboard');
+
+Route::get('/dashboard/sales', [DashboardController::class, 'salesData'])
+    ->middleware(['auth', 'verified', 'portal.account.accessible:SUPPLIER'])
+    ->name('dashboard.sales');
+
+Route::get('/dashboard/top-products', [DashboardController::class, 'topProductsData'])
+    ->middleware(['auth', 'verified', 'portal.account.accessible:SUPPLIER'])
+    ->name('dashboard.top-products');
 
 Route::middleware(['auth', 'portal.account.accessible:SUPPLIER'])->group(function () {
     Route::get('/no-access', function () {
         return view('pages.auth.no-access');
     })->name('portal.no-access');
 
-    Route::get('/files/{uuid}/thumbnail/{size?}', [\App\Http\Controllers\FileProxyController::class, 'thumbnail'])
+    Route::get('/files/{uuid}/thumbnail/{size?}', [FileProxyController::class, 'thumbnail'])
         ->where([
             'uuid' => '[A-Za-z0-9]+',
             'size' => 'sm|md|lg',
         ])
         ->name('files.thumbnail');
 
-    Route::get('/files/{uuid}/view', [\App\Http\Controllers\FileProxyController::class, 'view'])
+    Route::get('/files/{uuid}/view', [FileProxyController::class, 'view'])
         ->where('uuid', '[A-Za-z0-9]+')
         ->name('files.view');
 
-    Route::get('/products', [\App\Http\Controllers\Product\ProductController::class, 'index'])
+    Route::get('/products', [ProductController::class, 'index'])
         ->middleware('permission:products.view')
         ->name('products');
-    Route::get('/products/index', [\App\Http\Controllers\Product\ProductController::class, 'index'])
+    Route::get('/products/index', [ProductController::class, 'index'])
         ->middleware('permission:products.view')
         ->name('products.index');
-    Route::get('/products/list', [\App\Http\Controllers\Product\ProductController::class, 'index'])
+    Route::get('/products/list', [ProductController::class, 'index'])
         ->middleware('permission:products.view')
         ->name('products.list');
-    Route::get('/products/create', [\App\Http\Controllers\Product\ProductController::class, 'create'])
+    Route::get('/products/create', [ProductController::class, 'create'])
         ->middleware('permission:products.create')
         ->name('products.create');
-    Route::post('/products', [\App\Http\Controllers\Product\ProductController::class, 'store'])
+    Route::post('/products', [ProductController::class, 'store'])
         ->middleware('permission:products.create')
         ->name('products.store');
 
-    Route::get('/products/{product}', [\App\Http\Controllers\Product\ProductController::class, 'show'])
+    Route::get('/products/{product}', [ProductController::class, 'show'])
         ->middleware('permission:products.view')
         ->name('products.show');
-    Route::get('/products/{product}/details', [\App\Http\Controllers\Product\ProductController::class, 'show'])
+    Route::get('/products/{product}/details', [ProductController::class, 'show'])
         ->middleware('permission:products.view')
         ->name('products.details');
-    Route::get('/products/{product}/edit', [\App\Http\Controllers\Product\ProductController::class, 'edit'])
+    Route::get('/products/{product}/edit', [ProductController::class, 'edit'])
         ->middleware('permission:products.update')
         ->name('products.edit');
-    Route::put('/products/{product}', [\App\Http\Controllers\Product\ProductController::class, 'update'])
+    Route::put('/products/{product}', [ProductController::class, 'update'])
         ->middleware('permission:products.update')
         ->name('products.update');
-    Route::delete('/products/{product}', [\App\Http\Controllers\Product\ProductController::class, 'destroy'])
+    Route::delete('/products/{product}', [ProductController::class, 'destroy'])
         ->middleware('permission:products.delete')
         ->name('products.destroy');
-    Route::post('/products/{product}/deactivate', [\App\Http\Controllers\Product\ProductController::class, 'deactivate'])
+    Route::post('/products/{product}/deactivate', [ProductController::class, 'deactivate'])
         ->middleware('permission:products.update')
         ->name('products.deactivate');
-    Route::post('/products/{product}/activate', [\App\Http\Controllers\Product\ProductController::class, 'activate'])
+    Route::post('/products/{product}/activate', [ProductController::class, 'activate'])
         ->middleware('permission:products.update')
         ->name('products.activate');
 
-    Route::get('/grns', [\App\Http\Controllers\Grn\GoodsReceivedNoteController::class, 'index'])
+    Route::get('/grns', [GoodsReceivedNoteController::class, 'index'])
         ->middleware('permission:grns.view')
         ->name('grns.index');
-    Route::get('/grns/create', [\App\Http\Controllers\Grn\GoodsReceivedNoteController::class, 'create'])
+    Route::get('/grns/create', [GoodsReceivedNoteController::class, 'create'])
         ->middleware('permission:grns.create')
         ->name('grns.create');
-    Route::post('/grns', [\App\Http\Controllers\Grn\GoodsReceivedNoteController::class, 'store'])
+    Route::post('/grns', [GoodsReceivedNoteController::class, 'store'])
         ->middleware('permission:grns.create')
         ->name('grns.store');
-    Route::get('/grns/{grn}', [\App\Http\Controllers\Grn\GoodsReceivedNoteController::class, 'show'])
+    Route::get('/grns/{grn}', [GoodsReceivedNoteController::class, 'show'])
         ->middleware('permission:grns.view')
         ->name('grns.show');
-    Route::get('/grns/{grn}/edit', [\App\Http\Controllers\Grn\GoodsReceivedNoteController::class, 'edit'])
+    Route::get('/grns/{grn}/edit', [GoodsReceivedNoteController::class, 'edit'])
         ->middleware('permission:grns.update')
         ->name('grns.edit');
-    Route::put('/grns/{grn}', [\App\Http\Controllers\Grn\GoodsReceivedNoteController::class, 'update'])
+    Route::put('/grns/{grn}', [GoodsReceivedNoteController::class, 'update'])
         ->middleware('permission:grns.update')
         ->name('grns.update');
-    Route::delete('/grns/{grn}', [\App\Http\Controllers\Grn\GoodsReceivedNoteController::class, 'destroy'])
+    Route::delete('/grns/{grn}', [GoodsReceivedNoteController::class, 'destroy'])
         ->middleware('permission:grns.delete')
         ->name('grns.destroy');
 
-    Route::get('/stock', [\App\Http\Controllers\Stock\StockController::class, 'index'])
+    Route::get('/stock', [StockController::class, 'index'])
         ->middleware('permission:stock.view')
         ->name('stock.index');
 
@@ -222,5 +234,5 @@ Route::middleware(['auth', 'portal.account.accessible:SUPPLIER'])->group(functio
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__ . '/registration.php';
-require __DIR__ . '/auth.php';
+require __DIR__.'/registration.php';
+require __DIR__.'/auth.php';

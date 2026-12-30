@@ -1,4 +1,4 @@
-<div class="modal fade" id="orderCancelModal" tabindex="-1" aria-labelledby="orderCancelModalTitle" aria-hidden="true">
+<div class="modal fade supplier-orders-modal" id="orderCancelModal" tabindex="-1" aria-labelledby="orderCancelModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 rounded-10">
             <div class="modal-header border-0 pb-0">

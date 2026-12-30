@@ -7,7 +7,7 @@
 @endphp
 
 @section('content')
-    <div class="main-content-container overflow-hidden" id="supplierSettlementBatchDetailPage">
+    <div class="main-content-container overflow-hidden supplier-overview-notifications" id="supplierSettlementBatchDetailPage">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2 mt-1">
             <div>
                 <h3 class="mb-1">Batch {{ $batch->batch_number ?: '—' }}</h3>

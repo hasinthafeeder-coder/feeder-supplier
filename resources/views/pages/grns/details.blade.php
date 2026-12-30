@@ -9,8 +9,12 @@
     $invoiceName = $grn?->invoiceFile?->original_name ?? 'invoice';
 @endphp
 
+@push('styles')
+    @include('pages.grns.partials.dark-styles')
+@endpush
+
 @section('content')
-    <div class="main-content-container overflow-hidden">
+    <div class="main-content-container overflow-hidden supplier-inventory-ui">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-1">
             <h3 class="mb-0">GRN Details</h3>
 
@@ -39,8 +43,14 @@
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
 
+        @unless ($isOwner)
+            <div class="alert alert-info" role="note">GRNs are view-only. Only the supplier owner can create, edit, or delete GRNs.</div>
+        @endunless
+
         <div class="d-flex flex-wrap gap-2 mb-4">
-            <a href="{{ route('grns.edit', $grn) }}" class="btn btn-primary">Edit GRN</a>
+            @if ($canUpdate)
+                <a href="{{ route('grns.edit', $grn) }}" class="btn btn-primary">Edit GRN</a>
+            @endif
             <a href="{{ route('grns.index') }}" class="btn btn-outline-secondary">Back to List</a>
         </div>
 

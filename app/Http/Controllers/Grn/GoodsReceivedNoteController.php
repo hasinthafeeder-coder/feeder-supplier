@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Grn;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Grn\StoreGoodsReceivedNoteRequest;
 use App\Services\FileServerService;
+use App\Services\Inventory\SupplierInventoryAccess;
 use Feeder\Core\Models\GoodsReceivedNote;
 use Feeder\Core\Models\Product;
+use Feeder\Core\Models\User;
 use Feeder\Core\Services\GoodsReceivedNoteService;
 use Feeder\Core\Support\CurrencyDisplay;
 use Illuminate\Http\RedirectResponse;
@@ -19,15 +21,16 @@ class GoodsReceivedNoteController extends Controller
     public function __construct(
         private readonly GoodsReceivedNoteService $grnService,
         private readonly FileServerService $fileServerService,
+        private readonly SupplierInventoryAccess $inventoryAccess,
     ) {}
 
     public function index(Request $request): View
     {
-        $supplierId = (int) Auth::id();
+        $actor = $this->actor();
         $search = trim((string) $request->input('search', ''));
 
         $grns = GoodsReceivedNote::query()
-            ->forSupplier($supplierId)
+            ->whereIn('supplier_id', $this->inventoryAccess->visibleSupplierIds($actor))
             ->withCount('items')
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($inner) use ($search): void {
@@ -44,11 +47,17 @@ class GoodsReceivedNoteController extends Controller
             'filters' => [
                 'search' => $search,
             ],
+            'canCreate' => $this->canManage('grns.create'),
+            'canUpdate' => $this->canManage('grns.update'),
+            'canDelete' => $this->canManage('grns.delete'),
+            'isOwner' => $this->inventoryAccess->isOwner($actor),
         ]);
     }
 
     public function create(): View
     {
+        abort_unless($this->inventoryAccess->canModify($this->actor()), 403);
+
         return view('pages.grns.form', $this->formViewData());
     }
 
@@ -72,7 +81,7 @@ class GoodsReceivedNoteController extends Controller
 
     public function show(GoodsReceivedNote $grn): View
     {
-        $this->authorizeGrnOwner($grn);
+        abort_unless($this->inventoryAccess->canView($this->actor(), $grn), 403);
 
         $grn->load([
             'items',
@@ -84,12 +93,14 @@ class GoodsReceivedNoteController extends Controller
         return view('pages.grns.details', [
             'grn' => $grn,
             'currency' => $this->resolveSupplierCurrency(),
+            'canUpdate' => $this->canManage('grns.update'),
+            'isOwner' => $this->inventoryAccess->isOwner($this->actor()),
         ]);
     }
 
     public function edit(GoodsReceivedNote $grn): View
     {
-        $this->authorizeGrnOwner($grn);
+        abort_unless($this->inventoryAccess->canModify($this->actor(), $grn), 403);
 
         $grn->load(['items', 'invoiceFile']);
 
@@ -98,7 +109,7 @@ class GoodsReceivedNoteController extends Controller
 
     public function update(StoreGoodsReceivedNoteRequest $request, GoodsReceivedNote $grn): RedirectResponse
     {
-        $this->authorizeGrnOwner($grn);
+        abort_unless($this->inventoryAccess->canModify($this->actor(), $grn), 403);
 
         $replaceInvoiceFile = $request->hasFile('invoice');
         $invoiceFileId = $replaceInvoiceFile
@@ -120,7 +131,7 @@ class GoodsReceivedNoteController extends Controller
 
     public function destroy(GoodsReceivedNote $grn): RedirectResponse
     {
-        $this->authorizeGrnOwner($grn);
+        abort_unless($this->inventoryAccess->canModify($this->actor(), $grn), 403);
 
         $this->grnService->deleteGrn($grn);
 
@@ -129,9 +140,19 @@ class GoodsReceivedNoteController extends Controller
             ->with('success', 'GRN deleted successfully.');
     }
 
-    private function authorizeGrnOwner(GoodsReceivedNote $grn): void
+    private function actor(): User
     {
-        abort_if((int) $grn->supplier_id !== (int) Auth::id(), 403);
+        $actor = Auth::user();
+        abort_unless($actor instanceof User, 403);
+
+        return $actor;
+    }
+
+    private function canManage(string $permission): bool
+    {
+        $actor = $this->actor();
+
+        return $this->inventoryAccess->isOwner($actor) && $actor->hasPermission($permission);
     }
 
     /**
@@ -139,7 +160,7 @@ class GoodsReceivedNoteController extends Controller
      */
     private function formViewData(?GoodsReceivedNote $grn = null): array
     {
-        $supplierId = (int) Auth::id();
+        $supplierId = $grn !== null ? (int) $grn->supplier_id : (int) Auth::id();
 
         $products = Product::query()
             ->forSupplier($supplierId)

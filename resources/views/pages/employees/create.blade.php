@@ -11,7 +11,7 @@
 @endpush
 
 @section('content')
-    <div class="main-content-container overflow-hidden">
+    <div class="main-content-container overflow-hidden supplier-overview-notifications">
         <h3 class="mb-1">Add Employee</h3>
         <p class="fs-15 text-body mb-4">Create a supplier company employee with phone login.</p>
 

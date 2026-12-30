@@ -8,17 +8,11 @@
 @endphp
 
 @section('content')
-    <div class="main-content-container overflow-hidden" id="supplierNotificationsPage">
+    <div class="main-content-container overflow-hidden supplier-overview-notifications" id="supplierNotificationsPage">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-1">
             <div>
                 <h3 class="mb-1">Notifications</h3>
-                <p class="fs-15 text-body mb-0">Product offers, restock notices, and product information updates for eligible resellers.</p>
-            </div>
-            <div class="d-flex align-items-center flex-wrap gap-2">
-                @can('notifications.create')
-                    <a href="{{ route('notifications.create') }}" class="btn btn-primary text-white">Create notification</a>
-                @endcan
-                <nav aria-label="breadcrumb">
+                <nav aria-label="breadcrumb" class="mb-2">
                     <ol class="breadcrumb align-items-center mb-0 lh-1">
                         <li class="breadcrumb-item">
                             <a href="{{ route('dashboard') }}" class="d-flex align-items-center text-decoration-none">
@@ -31,7 +25,11 @@
                         </li>
                     </ol>
                 </nav>
+                <p class="fs-15 text-body mb-0">Product offers, restock notices, and product information updates for eligible resellers.</p>
             </div>
+            @can('notifications.create')
+                <a href="{{ route('notifications.create') }}" class="btn btn-primary text-white">Create notification</a>
+            @endcan
         </div>
 
         @if (session('success'))

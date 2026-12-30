@@ -12,7 +12,7 @@
 @endphp
 
 @section('content')
-    <div class="main-content-container overflow-hidden" id="supplierNotificationEdit">
+    <div class="main-content-container overflow-hidden supplier-overview-notifications" id="supplierNotificationEdit">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-1">
             <div>
                 <h3 class="mb-1">Edit notification</h3>
@@ -89,7 +89,7 @@
                         <label class="form-check-label" for="removeBanner">Remove current banner</label>
                     </div>
                 </div>
-                <div class="col-12 d-flex gap-2">
+                <div class="col-12 d-flex flex-wrap gap-2">
                     <button type="submit" class="btn btn-primary text-white">Save changes</button>
                     <a href="{{ route('notifications.show', $notification) }}" class="btn btn-light border">Cancel</a>
                 </div>

@@ -12,7 +12,7 @@
 @endpush
 
 @section('content')
-    <div class="main-content-container overflow-hidden">
+    <div class="main-content-container overflow-hidden supplier-overview-notifications">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
             <div>
                 <a href="{{ route('ui.employees.index') }}" class="text-decoration-none fs-14">Back to Employees</a>

@@ -11,7 +11,7 @@
 @endphp
 
 @section('content')
-    <div class="main-content-container overflow-hidden" id="supplierNotificationShow">
+    <div class="main-content-container overflow-hidden supplier-overview-notifications" id="supplierNotificationShow">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-1">
             <div>
                 <h3 class="mb-1">{{ $notification->title }}</h3>

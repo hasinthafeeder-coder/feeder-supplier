@@ -6,7 +6,7 @@
 
 
 
-<div class="modal fade" id="packagingWorkspaceModal" tabindex="-1" aria-labelledby="packagingWorkspaceModalTitle" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+<div class="modal fade supplier-orders-modal" id="packagingWorkspaceModal" tabindex="-1" aria-labelledby="packagingWorkspaceModalTitle" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
 
     <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
 

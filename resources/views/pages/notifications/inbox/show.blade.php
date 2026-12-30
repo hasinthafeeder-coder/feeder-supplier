@@ -1,7 +1,7 @@
 @extends('layout_main.app')
 
 @section('content')
-    <div class="main-content-container overflow-hidden" id="supplierNotificationInboxShow">
+    <div class="main-content-container overflow-hidden supplier-overview-notifications" id="supplierNotificationInboxShow">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 mt-1">
             <div>
                 <h3 class="mb-1">{{ $notification->title }}</h3>
