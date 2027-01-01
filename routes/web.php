@@ -184,6 +184,7 @@ Route::middleware(['auth', 'portal.account.accessible:SUPPLIER'])->group(functio
         });
 
     require __DIR__.'/orders.php';
+    require __DIR__.'/reorder-desk.php';
 
     Route::prefix('employees')->group(function () {
         Route::get('/', [EmployeeUiController::class, 'index'])

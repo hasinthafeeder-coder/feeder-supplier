@@ -4,7 +4,7 @@ namespace Tests\Support;
 
 trait ConfiguresSupplierRegistrationInvitation
 {
-    protected string $supplierRegistrationInvitationCode = 'test-supplier-invite-code';
+    protected string $supplierRegistrationInvitationCode = '4821';
 
     protected function configureSupplierRegistrationInvitation(): void
     {
@@ -28,7 +28,12 @@ trait ConfiguresSupplierRegistrationInvitation
     protected function supplierInvitationQuery(): array
     {
         return [
-            'code' => $this->supplierRegistrationInvitationCode,
+            'invitation_code' => $this->supplierRegistrationInvitationCode,
         ];
+    }
+
+    protected function supplierRegistrationPath(): string
+    {
+        return '/auth/register/'.$this->supplierRegistrationInvitationCode;
     }
 }

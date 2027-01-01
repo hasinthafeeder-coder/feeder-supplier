@@ -20,8 +20,8 @@ use Feeder\Core\Services\CountryRegistrationRuleService;
 use Feeder\Core\Services\MarketService;
 use Feeder\Core\Services\Supplier\SupplierRegistrationInvitationService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class RegistrationController extends Controller
 {
@@ -47,7 +47,6 @@ class RegistrationController extends Controller
                 ->clientValidationConfigsForCountries($operationCountries),
             'sriLankaBanks' => $this->sriLankaBankBranchCatalog->listBanks(),
             'supplierInvitationCode' => $this->supplierRegistrationInvitationService->invitationCode(),
-            'supplierInvitationQueryParameter' => SupplierRegistrationInvitationService::QUERY_PARAMETER,
         ]);
     }
 

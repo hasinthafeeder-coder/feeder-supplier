@@ -2,58 +2,29 @@
 
 namespace App\Services\Auth;
 
+use Feeder\Core\Enums\PortalCode;
 use Feeder\Core\Models\User;
-use Illuminate\Support\Facades\Cache;
+use Feeder\Core\Services\Auth\PasswordResetOtpService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class PasswordResetService
 {
-    private const TTL_SECONDS = 300;
+    public function __construct(
+        private readonly PasswordResetOtpService $otpService,
+    ) {}
 
-    public function sendOtp(string $phone): array
+    public function sendOtp(string $phone, ?string $clientIp = null): array
     {
         $user = $this->findUser($phone);
+        $this->assertPasswordResetAllowed($user);
 
-        $otp = (string) random_int(100000, 999999);
-
-        Cache::put(
-            $this->cacheKey($phone),
-            [
-                'hash' => Hash::make($otp),
-                'verified' => false,
-                'expires_at' => now()->addSeconds(self::TTL_SECONDS)->toIso8601String(),
-            ],
-            now()->addSeconds(self::TTL_SECONDS),
-        );
-
-        return [
-            'expires_in' => self::TTL_SECONDS,
-            'otp' => config('app.debug') ? $otp : null,
-        ];
+        return $this->otpService->issueAndSend(PortalCode::SUPPLIER->value, $phone, $clientIp);
     }
 
     public function verifyOtp(string $phone, string $otp): bool
     {
-        $cached = Cache::get($this->cacheKey($phone));
-
-        if (!is_array($cached) || !isset($cached['hash'])) {
-            return false;
-        }
-
-        if (!Hash::check($otp, (string) $cached['hash'])) {
-            return false;
-        }
-
-        $cached['verified'] = true;
-
-        Cache::put(
-            $this->cacheKey($phone),
-            $cached,
-            now()->addSeconds(self::TTL_SECONDS),
-        );
-
-        return true;
+        return $this->otpService->verify(PortalCode::SUPPLIER->value, $phone, $otp);
     }
 
     public function resetPassword(string $phone, string $password): void
@@ -61,6 +32,7 @@ class PasswordResetService
         $this->endureOtpVerified($phone);
 
         $user = $this->findUser($phone);
+        $this->assertPasswordResetAllowed($user);
 
         $user->update([
             'password' => Hash::make($password),
@@ -71,20 +43,34 @@ class PasswordResetService
 
     public function endureOtpVerified(string $phone): void
     {
-        $cached = Cache::get($this->cacheKey($phone));
+        $this->otpService->assertVerified(PortalCode::SUPPLIER->value, $phone);
+    }
 
-        if (!is_array($cached) || ($cached['verified'] ?? false) !== true) {
+    private function assertPasswordResetAllowed(User $user): void
+    {
+        if (! method_exists($user, 'reorderDeskAccount')) {
+            return;
+        }
+
+        $user->loadMissing('reorderDeskAccount');
+
+        if ($user->reorderDeskAccount !== null) {
             throw ValidationException::withMessages([
-                'otp' => 'OTP is not verified or has expired. Please request a new OTP.',
+                'phone' => 'Password reset is not available for this account. Ask the supplier to reset the password.',
             ]);
         }
     }
 
     private function findUser(string $phone): User
     {
-        $user = User::where('phone', $phone)->first();
+        $user = User::query()
+            ->where('phone', $phone)
+            ->whereHas('company.portal', function ($query): void {
+                $query->where('code', PortalCode::SUPPLIER->value);
+            })
+            ->first();
 
-        if (!$user) {
+        if (! $user) {
             throw ValidationException::withMessages([
                 'phone' => 'No user found with the provided phone number. Please Register first.',
             ]);
@@ -95,11 +81,6 @@ class PasswordResetService
 
     public function clear(string $phone): void
     {
-        Cache::forget($this->cacheKey($phone));
-    }
-
-    private function cacheKey(string $phone): string
-    {
-        return "password_reset_otp_{$phone}";
+        $this->otpService->clear(PortalCode::SUPPLIER->value, $phone);
     }
 }

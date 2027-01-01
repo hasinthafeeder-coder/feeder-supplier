@@ -96,6 +96,10 @@
                     <div class="text-muted fs-14">Order Status</div>
                     <div class="fw-medium fs-16">{{ $orderData['order_status_label'] ?? '—' }}</div>
                 </div>
+                <div class="col-md-4">
+                    <div class="text-muted fs-14">Order type</div>
+                    <div class="fw-medium fs-16">{{ $orderData['order_type'] ?? '—' }}</div>
+                </div>
                 <div class="col-12">
                     <div class="text-muted fs-14">Address</div>
                     <div class="fw-medium fs-16">{{ $orderData['address'] ?? '—' }}</div>

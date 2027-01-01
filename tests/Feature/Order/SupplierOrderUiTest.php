@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Order;
 
+use Feeder\Core\Enums\OrderType;
 use Feeder\Core\Models\Courier;
 use Tests\Support\SetsUpSupplierOrderApiData;
 use Tests\Support\UsesMysqlTestDatabase;
@@ -177,8 +178,21 @@ class SupplierOrderUiTest extends TestCase
             ->get(route('orders.show', $context['order']))
             ->assertOk()
             ->assertSee($context['order']->order_number)
+            ->assertSee('Order type')
+            ->assertSee('>NEW</div>', false)
             ->assertSee('Cancel Order')
             ->assertSee('id="orderShowCancelBtn"', false);
+    }
+
+    public function test_order_show_page_displays_reorder_type(): void
+    {
+        $context = $this->makeConfirmedOrderContext(orderType: OrderType::REORDER);
+
+        $this->actingAs($context['supplier'])
+            ->get(route('orders.show', $context['order']))
+            ->assertOk()
+            ->assertSee('Order type')
+            ->assertSee('>REORDER</div>', false);
     }
 
     public function test_order_show_page_hides_foreign_supplier_orders(): void
