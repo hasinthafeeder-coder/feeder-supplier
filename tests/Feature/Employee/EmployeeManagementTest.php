@@ -98,6 +98,24 @@ class EmployeeManagementTest extends TestCase
             ->assertDontSee('employees.create');
     }
 
+    public function test_create_and_edit_forms_include_password_confirmation_feedback(): void
+    {
+        $owner = $this->createOwner();
+        $employee = $this->createEmployee((int) $owner->company_id);
+
+        $this->actingAs($owner)
+            ->get(route('ui.employees.create'))
+            ->assertOk()
+            ->assertSee('data-password-match-feedback="employeePasswordMatchFeedback"', false)
+            ->assertSee('assets/js/password-confirmation-feedback.js', false);
+
+        $this->actingAs($owner)
+            ->get(route('ui.employees.edit', $employee->uuid))
+            ->assertOk()
+            ->assertSee('data-password-match-feedback="employeeEditPasswordMatchFeedback"', false)
+            ->assertSee('assets/js/password-confirmation-feedback.js', false);
+    }
+
     public function test_employee_created_without_permissions_has_empty_operational_access(): void
     {
         $owner = $this->createOwner();

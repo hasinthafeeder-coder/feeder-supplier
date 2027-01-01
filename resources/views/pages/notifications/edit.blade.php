@@ -76,8 +76,12 @@
                 <div class="col-md-8">
                     <label for="notificationBanner" class="label fs-14 mb-2">Replace banner</label>
                     <input type="file" class="form-control" id="notificationBanner" name="banner"
-                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        data-image-upload-validate
+                        data-image-type-message="Banner must be a JPG, PNG, or WebP image."
+                        data-image-size-message="Maximum banner size is 2 MB.">
                     <div class="fs-13 text-body mt-1">
+                        JPG, PNG, or WebP up to 2 MB. Recommended wide banner around 1200 × 400 pixels.
                         Current banner:
                         {{ $notification->banner_file_uuid ? ($notification->bannerFile?->original_name ?: $notification->banner_file_uuid) : 'none' }}
                     </div>
@@ -97,3 +101,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    @include('partials.image-upload-client-validation')
+@endpush

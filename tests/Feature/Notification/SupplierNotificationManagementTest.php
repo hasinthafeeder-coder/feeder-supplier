@@ -337,6 +337,23 @@ class SupplierNotificationManagementTest extends TestCase
         $this->assertSame(FileCategory::NOTIFICATION_BANNER->value, File::query()->where('uuid', 'SUPBANNER1')->value('category'));
     }
 
+    public function test_banner_upload_rejects_images_larger_than_two_megabytes(): void
+    {
+        $supplier = $this->makeSupplierUser();
+        $reseller = $this->makeResellerUser();
+        $this->assignSupplierToReseller($reseller, $supplier);
+        $product = $this->makeSellableProduct($supplier);
+        $this->allowPermissions(['notifications.view', 'notifications.create']);
+
+        $this->actingAs($supplier)
+            ->from(route('notifications.create'))
+            ->post(route('notifications.store'), $this->payload($product, [
+                'banner' => UploadedFile::fake()->image('banner.jpg', 1200, 400)->size(2049),
+            ]))
+            ->assertRedirect(route('notifications.create'))
+            ->assertSessionHasErrors('banner');
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>

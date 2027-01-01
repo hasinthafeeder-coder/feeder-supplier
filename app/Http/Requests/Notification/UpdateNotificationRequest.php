@@ -30,8 +30,16 @@ class UpdateNotificationRequest extends FormRequest
             'body' => ['required', 'string', 'max:10000'],
             'publish_at' => ['required', 'date'],
             'expires_at' => ['nullable', 'date', 'after:publish_at'],
-            'banner' => ['nullable', 'file', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
+            'banner' => ['nullable', 'file', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
             'remove_banner' => ['sometimes', 'boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'banner.extensions' => 'Banner must be a JPG, PNG, or WebP image.',
+            'banner.max' => 'Maximum banner size is 2 MB.',
         ];
     }
 

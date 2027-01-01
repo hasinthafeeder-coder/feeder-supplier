@@ -51,8 +51,11 @@
                     <div class="col-md-4">
                         <label for="notificationBanner" class="label fs-14 mb-2">Banner image</label>
                         <input type="file" class="form-control" id="notificationBanner" name="banner"
-                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
-                        <div class="fs-13 text-body mt-1">Optional. JPG, PNG, or WebP up to 5 MB.</div>
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            data-image-upload-validate
+                            data-image-type-message="Banner must be a JPG, PNG, or WebP image."
+                            data-image-size-message="Maximum banner size is 2 MB.">
+                        <div class="fs-13 text-body mt-1">Optional. JPG, PNG, or WebP up to 2 MB. Recommended wide banner around 1200 × 400 pixels.</div>
                     </div>
                     <div class="col-12">
                         <div class="alert alert-light border mb-0" role="status">
@@ -88,3 +91,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    @include('partials.image-upload-client-validation')
+@endpush

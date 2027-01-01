@@ -84,8 +84,13 @@
                     <div class="col-md-6">
                         <label for="invoice" class="form-label">Invoice File</label>
                         <input type="file" class="form-control" id="invoice" name="invoice"
-                            accept=".pdf,.jpg,.jpeg,.png">
-                        <div class="form-text">Accepted formats: PDF, JPG, JPEG, PNG (max 10MB)</div>
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            data-image-upload-validate
+                            data-allow-pdf="1"
+                            data-image-allowed-types="image/jpeg,image/png"
+                            data-image-type-message="Invoice images must be JPG or PNG files."
+                            data-image-size-message="Invoice images must be 2 MB or smaller.">
+                        <div class="form-text">PDF up to 10 MB. JPG, JPEG, or PNG images up to 2 MB. Use a clear, readable invoice image.</div>
                         @if ($existingInvoiceUrl)
                             <div class="mt-2 fs-14">
                                 Current file:
@@ -326,3 +331,7 @@
         });
     </script>
 @endsection
+
+@push('scripts')
+    @include('partials.image-upload-client-validation')
+@endpush

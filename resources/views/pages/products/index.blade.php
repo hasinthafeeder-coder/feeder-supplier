@@ -230,8 +230,11 @@
                                 <div class="mb-0">
                                     <label class="label fs-16 mb-2">Product Images</label>
                                     <input type="file" class="form-control" id="productImages" name="images[]"
-                                        accept="image/*" multiple data-max-files="{{ $remainingImageSlots }}">
-                                    <small class="text-muted">Up to 4 images · PNG, JPG, WEBP</small>
+                                        accept="image/jpeg,image/png,image/webp" multiple data-max-files="{{ $remainingImageSlots }}"
+                                        data-image-upload-validate
+                                        data-image-type-message="Product images must be JPG, PNG, or WebP files."
+                                        data-image-size-message="Each product image must be 2 MB or smaller.">
+                                    <small class="text-muted">Up to 4 images · PNG, JPG, WEBP · Max 2 MB each · Recommended 800 × 800 pixels or larger. Product photos can use the existing preview crop and are not stretched.</small>
                                 </div>
                             </div>
 
@@ -541,6 +544,7 @@
         }
     </style>
 
+    @include('partials.image-upload-client-validation')
     <script>
         (function() {
             let variantCount = 0;
@@ -716,6 +720,9 @@
                 productImagesInput.addEventListener('change', function() {
                     enforceImageUploadLimit(productImagesInput);
                     updateImagePreview(productImagesInput.files);
+                });
+                productImagesInput.addEventListener('feeder-image-upload-rejected', function() {
+                    updateImagePreview([]);
                 });
 
                 updateImagePreview(productImagesInput.files);

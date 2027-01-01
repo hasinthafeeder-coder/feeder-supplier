@@ -6,6 +6,7 @@ use App\Services\Inventory\SupplierInventoryAccess;
 use Feeder\Core\Models\GoodsReceivedNote;
 use Feeder\Core\Models\User;
 use Feeder\Core\Services\GoodsReceivedNoteService;
+use App\Rules\MaxImageFileSize;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Validator;
@@ -27,7 +28,7 @@ class StoreGoodsReceivedNoteRequest extends FormRequest
         return [
             'received_date' => ['required', 'date'],
             'invoice_number' => ['nullable', 'string', 'max:100'],
-            'invoice' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
+            'invoice' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240', new MaxImageFileSize],
             'notes' => ['nullable', 'string', 'max:2000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],

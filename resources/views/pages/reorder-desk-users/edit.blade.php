@@ -12,3 +12,7 @@
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('assets/js/password-confirmation-feedback.js') }}"></script>
+@endpush

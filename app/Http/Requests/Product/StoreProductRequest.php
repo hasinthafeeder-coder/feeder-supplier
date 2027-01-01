@@ -260,7 +260,7 @@ class StoreProductRequest extends FormRequest
 
             'images' => ['nullable', 'array', 'max:4'],
 
-            'images.*' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'images.*' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
 
             'guideline' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
 
@@ -515,6 +515,15 @@ class StoreProductRequest extends FormRequest
 
         return $user?->company?->operationMarket;
 
+    }
+
+    public function messages(): array
+    {
+        return [
+            'images.*.image' => 'Product images must be valid image files.',
+            'images.*.mimes' => 'Product images must be JPG, PNG, or WebP files.',
+            'images.*.max' => 'Each product image must be 2 MB or smaller.',
+        ];
     }
 
 }

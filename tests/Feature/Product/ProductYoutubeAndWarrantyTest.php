@@ -15,6 +15,7 @@ use Feeder\Core\Models\Product;
 use Feeder\Core\Models\ProductCategory;
 use Feeder\Core\Models\ProductDescription;
 use Feeder\Core\Models\ProductVariant;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Mockery;
@@ -74,6 +75,20 @@ class ProductYoutubeAndWarrantyTest extends TestCase
             'https://www.youtube.com/embed/dQw4w9WgXcQ',
             $product->youtubeEmbedUrl()
         );
+    }
+
+    public function test_product_image_upload_rejects_files_larger_than_two_megabytes(): void
+    {
+        $supplier = $this->makeSupplierUser();
+        $category = $this->makeCategory();
+
+        $this->actingAs($supplier)
+            ->from(route('products.create'))
+            ->post(route('products.store'), $this->productPayload($category, [
+                'images' => [UploadedFile::fake()->image('product.jpg', 800, 800)->size(2049)],
+            ]))
+            ->assertRedirect(route('products.create'))
+            ->assertSessionHasErrors('images.0');
     }
 
     public function test_supplier_can_create_product_without_youtube_or_warranty(): void

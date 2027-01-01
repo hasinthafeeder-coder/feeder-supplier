@@ -55,6 +55,25 @@ class ManufacturerReorderDeskTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_reorder_desk_user_forms_include_password_confirmation_feedback(): void
+    {
+        $supplier = $this->makeManagedSupplier();
+        $catalog = $this->lockedProduct($supplier);
+        $deskUser = $this->makeDeskUser($supplier, [$catalog['product']->id]);
+
+        $this->actingAs($supplier)
+            ->get(route('reorder-desk-users.create'))
+            ->assertOk()
+            ->assertSee('data-password-match-feedback="deskPasswordMatchFeedback"', false)
+            ->assertSee('assets/js/password-confirmation-feedback.js', false);
+
+        $this->actingAs($supplier)
+            ->get(route('reorder-desk-users.edit', $deskUser->uuid))
+            ->assertOk()
+            ->assertSee('data-password-match-feedback="deskPasswordMatchFeedback"', false)
+            ->assertSee('assets/js/password-confirmation-feedback.js', false);
+    }
+
     public function test_parent_supplier_can_create_and_manage_own_desk_user(): void
     {
         $supplier = $this->makeManagedSupplier();

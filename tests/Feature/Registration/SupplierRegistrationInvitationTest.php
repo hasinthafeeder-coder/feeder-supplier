@@ -192,7 +192,7 @@ class SupplierRegistrationInvitationTest extends TestCase
     public function test_branch_endpoint_returns_only_matching_bank_branches(): void
     {
         $catalog = app(SriLankaBankBranchCatalog::class);
-        $bankCode = $catalog->listBanks()[0]['bank_code'];
+        $bankCode = $this->firstBankCodeWithBranches($catalog);
 
         $branchesResponse = $this->withHeader('Accept', 'application/json')
             ->getJson('/auth/register/banks/'.$bankCode.'/branches?'.http_build_query($this->supplierInvitationQuery()));
@@ -220,5 +220,18 @@ class SupplierRegistrationInvitationTest extends TestCase
 
         $this->assertSame('https://supplier.test/auth/register/'.$this->supplierRegistrationInvitationCode, $url);
         $this->assertStringNotContainsString('code=', (string) $url);
+    }
+
+    private function firstBankCodeWithBranches(SriLankaBankBranchCatalog $catalog): string
+    {
+        foreach ($catalog->listBanks() as $bank) {
+            $branches = $catalog->listBranchesForBank($bank['bank_code']);
+
+            if (is_array($branches) && $branches !== []) {
+                return $bank['bank_code'];
+            }
+        }
+
+        $this->fail('The Sri Lankan bank catalogue has no bank with branches.');
     }
 }

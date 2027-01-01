@@ -38,13 +38,18 @@
         <div class="col-md-6">
             <label class="label fs-16 mb-2" for="deskPassword">Password @if (! $account)<span class="text-danger">*</span>@endif</label>
             <input type="password" class="form-control @error('password') is-invalid @enderror" id="deskPassword"
-                name="password" autocomplete="new-password" @if (! $account) required @endif>
+                name="password" autocomplete="new-password" @if (! $account) required @endif
+                data-password-match-password="deskPasswordMatchFeedback">
             @error('password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
         </div>
         <div class="col-md-6">
             <label class="label fs-16 mb-2" for="deskPasswordConfirmation">Confirm Password</label>
             <input type="password" class="form-control" id="deskPasswordConfirmation"
-                name="password_confirmation" autocomplete="new-password" @if (! $account) required @endif>
+                name="password_confirmation" autocomplete="new-password" @if (! $account) required @endif
+                data-password-match-confirmation="deskPasswordMatchFeedback">
+            <div id="deskPasswordMatchFeedback" class="password-match-feedback"
+                data-password-match-feedback="deskPasswordMatchFeedback"
+                hidden aria-live="polite"></div>
         </div>
     </div>
 </div>

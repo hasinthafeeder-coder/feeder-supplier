@@ -29,5 +29,6 @@
 @endsection
 
 @push('scripts')
+    <script src="{{ asset('assets/js/password-confirmation-feedback.js') }}"></script>
     <script>@include('pages.employees.partials.form-scripts')</script>
 @endpush

@@ -53,13 +53,18 @@
                     <div class="col-md-6">
                         <label class="label fs-16 mb-2" for="employeePassword">Password <span class="text-danger">*</span></label>
                         <input type="password" class="form-control @error('password') is-invalid @enderror" id="employeePassword"
-                            name="password" autocomplete="new-password" required>
+                            name="password" autocomplete="new-password" required
+                            data-password-match-password="employeePasswordMatchFeedback">
                         @error('password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-6">
                         <label class="label fs-16 mb-2" for="employeePasswordConfirmation">Confirm Password <span class="text-danger">*</span></label>
                         <input type="password" class="form-control" id="employeePasswordConfirmation"
-                            name="password_confirmation" autocomplete="new-password" required>
+                            name="password_confirmation" autocomplete="new-password" required
+                            data-password-match-confirmation="employeePasswordMatchFeedback">
+                        <div id="employeePasswordMatchFeedback" class="password-match-feedback"
+                            data-password-match-feedback="employeePasswordMatchFeedback"
+                            hidden aria-live="polite"></div>
                     </div>
                 </div>
             </div>
@@ -106,8 +111,13 @@
             <div class="card bg-white border border-white rounded-10 p-20 mb-4">
                 <h3 class="mb-2">Password</h3>
                 <p class="fs-14 text-body mb-20">Leave blank to keep the current password.</p>
-                <input type="password" class="form-control mb-2" name="password" autocomplete="new-password" placeholder="New password">
-                <input type="password" class="form-control" name="password_confirmation" autocomplete="new-password" placeholder="Confirm password">
+                <input type="password" class="form-control mb-2" id="employeeEditPassword" name="password" autocomplete="new-password" placeholder="New password"
+                    data-password-match-password="employeeEditPasswordMatchFeedback">
+                <input type="password" class="form-control" id="employeeEditPasswordConfirmation" name="password_confirmation" autocomplete="new-password" placeholder="Confirm password"
+                    data-password-match-confirmation="employeeEditPasswordMatchFeedback">
+                <div id="employeeEditPasswordMatchFeedback" class="password-match-feedback"
+                    data-password-match-feedback="employeeEditPasswordMatchFeedback"
+                    hidden aria-live="polite"></div>
                 @error('password')<div class="text-danger fs-13 mt-2">{{ $message }}</div>@enderror
             </div>
         </div>
