@@ -20,6 +20,12 @@ class LoginRedirectService
 
     public function resolveDestination(User $user): string
     {
+        $user->loadMissing('reorderDeskAccount');
+
+        if ($user->reorderDeskAccount !== null && $this->isAccessibleRoute('reorder-desk.index', $user)) {
+            return $this->url->route('reorder-desk.index');
+        }
+
         if ($this->canAccessDashboard($user)) {
             return $this->url->route('dashboard');
         }

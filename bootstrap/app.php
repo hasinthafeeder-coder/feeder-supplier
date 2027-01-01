@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureSupplierRegistrationInvitation;
+use App\Http\Middleware\RestrictReorderDeskUser;
 use Feeder\Core\Authorization\Middleware\PermissionMiddleware;
 use Feeder\Core\Http\Middleware\EnsurePortalAccountAccessible;
 use Illuminate\Foundation\Application;
@@ -19,7 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'supplier.registration.invitation' => EnsureSupplierRegistrationInvitation::class,
             'portal.account.accessible' => EnsurePortalAccountAccessible::class,
+            'reorder.desk.restricted' => RestrictReorderDeskUser::class,
         ]);
+
+        $middleware->appendToGroup('web', RestrictReorderDeskUser::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

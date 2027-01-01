@@ -2,11 +2,18 @@
 
 use App\Http\Controllers\Registration\RegistrationController;
 use App\Http\Controllers\Registration\RegistrationUploadController;
+use Feeder\Core\Services\Supplier\SupplierRegistrationInvitationService;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['guest', 'supplier.registration.invitation'])->group(function () {
     Route::get('/auth/register', [RegistrationController::class, 'create'])
+        ->middleware('throttle:supplier-registration-invitation')
         ->name('supplier.registration.create');
+
+    Route::get('/auth/register/{'.SupplierRegistrationInvitationService::ROUTE_PARAMETER.'}', [RegistrationController::class, 'create'])
+        ->where(SupplierRegistrationInvitationService::ROUTE_PARAMETER, '[0-9]{4}')
+        ->middleware('throttle:supplier-registration-invitation')
+        ->name('supplier.registration.create.invited');
 
     Route::get('/auth/register/banks', [RegistrationController::class, 'listBanks'])
         ->name('supplier.registration.banks');
