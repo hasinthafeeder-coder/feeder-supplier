@@ -14,6 +14,7 @@ use Feeder\Core\Models\User;
 use Feeder\Core\Services\UuidService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Tests\Support\SetsUpMarketData;
 use Tests\Support\UsesMysqlTestDatabase;
 use Tests\TestCase;
@@ -82,6 +83,18 @@ class SupplierAuthenticationRegressionTest extends TestCase
 
     public function test_password_reset_phone_lookup_remains_working(): void
     {
+        Http::fake([
+            'apiv2.ipromo.lk/*' => Http::response([
+                'status' => 'SENDING',
+                'status_code' => 100,
+            ], 200),
+        ]);
+
+        config([
+            'feeder.sms.ipromo.username' => 'test-user',
+            'feeder.sms.ipromo.api_key' => 'test-key',
+        ]);
+
         $user = $this->createActiveSupplierUser('0761234567');
 
         $result = app(PasswordResetService::class)->sendOtp('0761234567');

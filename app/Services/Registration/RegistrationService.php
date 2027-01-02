@@ -7,6 +7,7 @@ use Feeder\Core\Enums\UserType;
 use Feeder\Core\Models\Company;
 use Feeder\Core\Models\Portal;
 use Feeder\Core\Models\User;
+use Feeder\Core\Services\Sms\AccountLifecycleSmsService;
 use Feeder\Core\Services\SupplierOperationMarketService;
 use Feeder\Core\Services\UuidService;
 use Feeder\Core\Support\IdentityDocumentStorage;
@@ -18,6 +19,7 @@ class RegistrationService
 {
     public function __construct(
         private readonly SupplierOperationMarketService $operationMarketService,
+        private readonly AccountLifecycleSmsService $accountLifecycleSmsService,
     ) {}
     public function resolveStepOneStatus(string $phone): array
     {
@@ -355,11 +357,14 @@ class RegistrationService
 
     public function submitApplication(string $userUuid): User
     {
-        return DB::transaction(function () use ($userUuid) {
+        $transitionedToPendingReview = false;
+
+        $user = DB::transaction(function () use ($userUuid, &$transitionedToPendingReview) {
             /** @var User|null $user */
             $user = User::query()
                 ->with(['profile', 'company.address', 'company.bankAccounts'])
                 ->where('uuid', $userUuid)
+                ->lockForUpdate()
                 ->first();
 
             if (!$user) {
@@ -404,8 +409,18 @@ class RegistrationService
                 $user->company->save();
             }
 
+            $transitionedToPendingReview = true;
+
             return $user;
         });
+
+        if ($transitionedToPendingReview) {
+            $this->accountLifecycleSmsService->sendSupplierPendingReview(
+                $user->fresh(['profile', 'company.operationMarket.country']) ?? $user
+            );
+        }
+
+        return $user;
     }
 
     private function ensureSupplierOperationCountry(User $user, string $operationCountryUuid): void
